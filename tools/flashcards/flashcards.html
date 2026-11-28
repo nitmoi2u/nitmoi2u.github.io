@@ -1271,7 +1271,10 @@ $('start').onclick=()=>{
   }
   startSession();
 };
-ADB.keys().then(ks=>{ (ks||[]).forEach(k=>audioHave.add(k)); updateVoiceStatus(); renderMyMusic(); }).catch(()=>{});
+ADB.keys().then(async ks=>{ (ks||[]).forEach(k=>audioHave.add(k)); updateVoiceStatus(); renderMyMusic();
+  /* sounds saved by an older search are kept for offline use, but not counted as saved, so they are looked up again */
+  for(const k of (ks||[])){ if(String(k).indexOf('sfx|')!==0) continue; try{ const r=await ADB.get(k); if(!r||r.v!==SOUND_V) audioHave.delete(k); }catch(e){} }
+}).catch(()=>{});
 
 /* ---------------- BACKGROUND MUSIC: soft synth music box, public-domain nursery tunes ---------------- */
 /* note format: letter, optional ^ (octave up) or _ (octave down), optional :beats (default 1). R = rest */
@@ -1373,38 +1376,46 @@ async function speak(text,opts){
 /* ---- sounds for cards: found once on Wikimedia Commons, then kept in this browser ---- */
 /* to give a card a sound, add a line here. key = category id + ':' + card name. value = what to search for */
 const SOUNDS={
- 'animals:Elephant':'elephant trumpet','animals:Lion':'lion roar','animals:Tiger':'tiger roar','animals:Hippo':'hippopotamus call','animals:Bear':'brown bear growl','animals:Wolf':'wolf howl','animals:Fox':'red fox call','animals:Horse':'horse neigh','animals:Cow':'cow moo','animals:Pig':'pig oink','animals:Sheep':'sheep bleat','animals:Dog':'dog bark','animals:Cat':'cat meow','animals:Koala':'koala bellow',
- 'ukanimals:Red fox':'red fox call','ukanimals:Otter':'otter','ukanimals:Red deer':'red deer roar','ukanimals:Roe deer':'roe deer bark','ukanimals:Highland cow':'cow moo','ukanimals:Shetland pony':'horse neigh','ukanimals:Common frog':'frog croak','ukanimals:Bumblebee':'bumblebee buzz','ukanimals:Barn owl':'barn owl screech','ukanimals:Grey seal':'grey seal call',
- 'birds:Owl':'owl hoot','birds:Penguin':'penguin call','birds:Parrot':'parrot','birds:Eagle':'eagle call','birds:Duck':'duck quack','birds:Chicken':'rooster crow','birds:Swan':'swan call','birds:Peacock':'peacock call','birds:Robin':'robin song',
- 'sea:Blue whale':'blue whale call','sea:Dolphin':'dolphin clicks','sea:Orca':'orca call','sea:Seal':'seal call',
+ 'animals:Elephant':'elephant trumpet','animals:Lion':'lion roar','animals:Tiger':'tiger roar','animals:Hippo':'hippopotamus call','animals:Bear':'brown bear growl','animals:Wolf':'wolf howl','animals:Fox':'vulpes vulpes','animals:Horse':'horse neigh','animals:Cow':'cow moo','animals:Pig':'pig oink','animals:Sheep':'sheep bleat','animals:Dog':'dog bark','animals:Cat':'cat meow','animals:Koala':'koala bellow',
+ 'ukanimals:Red fox':'vulpes vulpes','ukanimals:Otter':'otter','ukanimals:Red deer':'red deer roar','ukanimals:Roe deer':'roe deer bark','ukanimals:Highland cow':'cow moo','ukanimals:Shetland pony':'horse neigh','ukanimals:Common frog':'frog croak','ukanimals:Bumblebee':'bumblebee buzz','ukanimals:Barn owl':'tyto alba','ukanimals:Grey seal':'grey seal call',
+ 'birds:Owl':'strix aluco','birds:Penguin':'penguin call','birds:Parrot':'parrot','birds:Eagle':'eagle call','birds:Duck':'duck quack','birds:Chicken':'rooster crow','birds:Swan':'swan call','birds:Peacock':'peacock call','birds:Robin':'robin song',
+ 'sea:Blue whale':'blue whale call','sea:Dolphin':'dolphin clicks','sea:Orca':'killer whale','sea:Seal':'seal call',
  'vehicles:Car':'car engine','vehicles:Bus':'bus engine','vehicles:Train':'train horn','vehicles:Aeroplane':'airplane takeoff','vehicles:Helicopter':'helicopter rotor','vehicles:Bicycle':'bicycle bell','vehicles:Motorbike':'motorcycle engine','vehicles:Lorry':'truck horn','vehicles:Tractor':'tractor engine','vehicles:Fire engine':'fire engine siren','vehicles:Ambulance':'ambulance siren','vehicles:Police car':'police siren','vehicles:Ship':'ship horn','vehicles:Rocket':'rocket launch','vehicles:Tram':'tram bell','vehicles:Taxi':'car horn','vehicles:Digger':'excavator engine',
  'instruments:Piano':'piano note','instruments:Guitar':'acoustic guitar','instruments:Violin':'violin','instruments:Drums':'drum kit','instruments:Trumpet':'trumpet','instruments:Saxophone':'saxophone','instruments:Flute':'flute','instruments:Harp':'harp','instruments:Accordion':'accordion','instruments:Xylophone':'xylophone','instruments:Banjo':'banjo','instruments:Bagpipes':'bagpipes','instruments:Cello':'cello','instruments:Clarinet':'clarinet','instruments:Tambourine':'tambourine','instruments:Harmonica':'harmonica','instruments:Trombone':'trombone','instruments:Ukulele':'ukulele',
  'tools:Hammer':'hammering nail','tools:Saw':'hand saw','tools:Drill':'power drill'
 };
+/* Commons has many recordings of people saying a word (for example "En-us-bagpipes.ogg" or "LL-Q1860 (eng)-..."). skip those, and only accept a file whose name mentions the thing being searched for, so a card stays silent rather than playing the wrong sound */
+const SPOKEN_RE=/^(LL-Q\d+|[A-Za-z]{2,3}(-[A-Za-z]{2,4})?-)|pronunciation|pronounce|\bis for\b/i;
+const SOUND_GENERIC=new Set(['call','calls','sound','sounds','song','noise','music','note','melody','the','and','with','common']);
+function soundRelevant(title,phrase){
+  const t=String(title).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  return String(phrase).toLowerCase().split(/\s+/).filter(w=>w.length>=3&&!SOUND_GENERIC.has(w)).some(w=>t.includes(w.replace(/(es|s)$/,'')));
+}
+const SOUND_V=2; /* bump to look again for sounds saved by an older search */
 const stripHtml=v=>String(v||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
 async function fetchSound(c){
   const q=encodeURIComponent(c.s+' filetype:audio');
-  const api='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10&gsrsearch='+q+'&prop=imageinfo&iiprop=url|size|mediatype|extmetadata&iiextmetadatafilter=LicenseShortName|Artist';
+  const api='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=30&gsrsearch='+q+'&prop=imageinfo&iiprop=url|size|mediatype|extmetadata&iiextmetadatafilter=LicenseShortName|Artist';
   const r=await fetch(api); if(!r.ok) throw new Error('commons '+r.status);
   const j=await r.json();
-  const pages=Object.values((j.query&&j.query.pages)||{}).filter(p=>p.imageinfo&&p.imageinfo[0]&&p.imageinfo[0].mediatype==='AUDIO'&&/\.(ogg|oga|mp3|wav|flac)$/i.test(p.title)&&p.imageinfo[0].size<=1200000&&/^https:\/\/upload\.wikimedia\.org\//.test(p.imageinfo[0].url||'')).sort((a,b)=>(a.index||0)-(b.index||0));
+  const pages=Object.values((j.query&&j.query.pages)||{}).filter(p=>p.imageinfo&&p.imageinfo[0]&&p.imageinfo[0].mediatype==='AUDIO'&&/\.(ogg|oga|mp3|wav|flac)$/i.test(p.title)&&p.imageinfo[0].size<=1200000&&/^https:\/\/upload\.wikimedia\.org\//.test(p.imageinfo[0].url||'')&&!SPOKEN_RE.test(p.title.replace(/^File:/,''))&&soundRelevant(p.title.replace(/^File:/,''),c.s)).sort((a,b)=>(a.index||0)-(b.index||0));
   const pick=pages.find(p=>p.imageinfo[0].size<=400000)||pages[0];
   const key='sfx|'+c.id;
-  if(!pick){ const none={key,blob:null,none:true,ts:Date.now()}; await ADB.put(none); audioHave.add(key); return none; }
+  if(!pick){ const none={key,blob:null,none:true,v:SOUND_V,ts:Date.now()}; await ADB.put(none); audioHave.add(key); return none; }
   const ii=pick.imageinfo[0];
   const resp=await fetch(ii.url); if(!resp.ok) throw new Error('sound '+resp.status);
   const raw=await resp.blob();
   const ext=((pick.title.match(/\.(\w+)$/)||[])[1]||'').toLowerCase();
   const type={ogg:'audio/ogg',oga:'audio/ogg',mp3:'audio/mpeg',wav:'audio/wav',flac:'audio/flac'}[ext]||raw.type;
   const md=ii.extmetadata||{};
-  const rec={key,blob:new Blob([raw],{type}),title:pick.title.replace(/^File:/,''),license:stripHtml(md.LicenseShortName&&md.LicenseShortName.value),artist:stripHtml(md.Artist&&md.Artist.value).slice(0,40),ts:Date.now()};
+  const rec={key,blob:new Blob([raw],{type}),title:pick.title.replace(/^File:/,''),license:stripHtml(md.LicenseShortName&&md.LicenseShortName.value),artist:stripHtml(md.Artist&&md.Artist.value).slice(0,40),v:SOUND_V,ts:Date.now()};
   await ADB.put(rec); audioHave.add(key);
   return rec;
 }
 async function getSound(c){
   try{ const own=await ADB.get('usfx|'+c.id); if(own&&own.blob) return own; }catch(e){}
   if(!c.s) return null;
-  try{ const rec=await ADB.get('sfx|'+c.id); if(rec) return rec.blob?rec:null; }catch(e){}
+  try{ const rec=await ADB.get('sfx|'+c.id); if(rec&&(rec.v===SOUND_V||!S.sfx||!navigator.onLine)) return rec.blob?rec:null; }catch(e){}
   if(!S.sfx||!navigator.onLine) return null;
   try{ const rec=await fetchSound(c); return rec&&rec.blob?rec:null; }catch(e){ return null; }
 }
@@ -1721,7 +1732,9 @@ async function shrinkImage(file){
 }
 function downloadJson(obj,name){
   const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=name; a.click(); URL.revokeObjectURL(url);
+  /* Firefox only starts a download from a link that is in the page, and needs the address kept until it has started */
+  const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=name; a.style.display='none';
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ a.remove(); URL.revokeObjectURL(url); },10000);
 }
 
 $('lib-list').addEventListener('click',async e=>{

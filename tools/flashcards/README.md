@@ -52,6 +52,8 @@ Tickbox "play sounds" in the what-is-said settings. Only cards that have a sound
 - A small credit line (file name, author, licence) shows in the bottom corner while the sound plays. Keep it, some Commons licences need credit.
 - Sounds are kept by "delete voice packs" and removed by "clear saved pictures".
 - If a card gets the wrong sound, change its search phrase in `SOUNDS`, then clear saved pictures so it looks again.
+- Recordings of people saying a word (file names like `En-us-bagpipes.ogg` or `LL-Q1860 (eng)-...`) are skipped, and a file is only used if its name mentions a word from the search phrase (words like call, sound or music do not count). So a card with no good match stays silent instead of playing the wrong thing. A Latin name often finds better recordings, for example `vulpes vulpes` for the fox.
+- Sounds saved by the older search are looked up again once, when the card next plays with sounds on.
 - Quality depends on what Commons has for the phrase. Animals and sirens should be fine. Instruments and tools are more hit and miss.
 
 ## Library (edit everything)
