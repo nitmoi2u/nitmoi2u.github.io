@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>swiftform | nitmoi</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self' data:; base-uri 'none'; form-action 'none'">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Crect width='52' height='52' rx='12' fill='%23185FA5'/%3E%3Crect x='24' y='8' width='4' height='14' rx='2' fill='%23E6F1FB'/%3E%3Ccircle cx='26' cy='26' r='9' stroke='%23E6F1FB' stroke-width='3' fill='none'/%3E%3Crect x='18' y='38' width='16' height='3' rx='1.5' fill='%23B5D4F4'/%3E%3Crect x='21' y='43' width='10' height='3' rx='1.5' fill='%23B5D4F4'/%3E%3C/svg%3E">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
-
         :root {
             --blue-night: #042C53;
             --blue-core:  #185FA5;
@@ -15,11 +15,11 @@
             --blue-ice:   #E6F1FB;
             --white:      #ffffff;
             --text-main:  #1e293b;
-            --text-muted: #64748b;
+            --text-muted: #475569;
             --radius:     12px;
         }
 
-        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; }
         body { background:var(--blue-ice); color:var(--text-main); line-height:1.6; overflow-x:hidden; }
 
         nav {
@@ -45,37 +45,47 @@
 
         .workspace { max-width:1100px; margin:0 auto 4rem; padding:0 5%; }
 
-        .upload-zone { border:2px dashed var(--blue-sky); background:var(--white); border-radius:var(--radius); padding:3rem 2rem; text-align:center; transition:all 0.25s ease; cursor:pointer; position:relative; }
-        .upload-zone:hover { border-color:var(--blue-core); background:var(--blue-ice); }
-        .upload-zone input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+        .upload-zone { display:block; border:2px dashed var(--blue-sky); background:var(--white); border-radius:var(--radius); padding:3rem 2rem; text-align:center; transition:all 0.25s ease; cursor:pointer; position:relative; }
+        .upload-zone:hover, .upload-zone:focus-within { border-color:var(--blue-core); background:var(--blue-ice); }
+        .upload-zone input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; }
         .upload-icon { font-size:2.5rem; margin-bottom:0.75rem; display:block; }
-        .upload-zone h3 { font-size:1.1rem; font-weight:500; color:var(--text-main); margin-bottom:0.4rem; }
-        .upload-zone p  { font-size:0.875rem; color:var(--text-muted); }
+        .upload-zone .uz-title { display:block; font-size:1.1rem; font-weight:500; color:var(--text-main); margin-bottom:0.4rem; }
+        .upload-zone .uz-note  { display:block; font-size:0.875rem; color:var(--text-muted); }
 
         #editor-container { display:none; background:var(--blue-night); border-radius:var(--radius); padding:16px; margin-top:1.5rem; flex-direction:column; align-items:center; }
 
-        .toolbar { width:100%; background:var(--white); padding:10px 14px; border-radius:8px; margin-bottom:16px; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center; position:sticky; top:68px; z-index:10; }
+        .toolbar { width:100%; background:var(--white); padding:10px 14px; border-radius:8px; margin-bottom:10px; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center; position:sticky; top:68px; z-index:10; }
+        .edit-hint { width:100%; max-width:800px; color:var(--blue-sky); font-size:0.8rem; text-align:center; margin-bottom:12px; line-height:1.5; }
 
         .btn { padding:0.5rem 1.1rem; border-radius:6px; border:none; font-weight:500; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; gap:6px; font-size:0.875rem; }
+        .btn:disabled { opacity:0.45; cursor:not-allowed; }
         .btn-primary { background:var(--blue-core); color:var(--white); }
         .btn-primary:hover { background:var(--blue-night); }
         .btn-outline { background:var(--blue-ice); color:var(--text-main); border:1px solid var(--blue-sky); }
         .btn-outline:hover { background:var(--blue-sky); }
 
-        #pdf-viewer-wrapper { position:relative; background:var(--white); min-height:500px; width:100%; max-width:800px; overflow:hidden; }
-        canvas#pdf-canvas { width:100%; display:block; }
+        #pages { width:100%; max-width:800px; }
+        .page { position:relative; width:100%; background:var(--white); margin-bottom:16px; box-shadow:0 2px 12px rgba(0,0,0,0.25); }
+        .page canvas { display:block; width:100%; height:auto; }
+        .page-loading { padding:80px 20px; text-align:center; color:#64748b; background:var(--white); }
+        .annotation-layer { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
 
-        .annotation-layer { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; }
-
-        .draggable-text { position:absolute; pointer-events:auto; border:1px dashed var(--blue-core); padding:4px 8px; background:rgba(24,95,165,0.07); cursor:move; min-width:50px; outline:none; font-size:15px; color:black; }
-        .draggable-signature { position:absolute; pointer-events:auto; cursor:move; max-width:150px; border:1px dashed var(--blue-mid); }
+        .ann { position:absolute; pointer-events:auto; touch-action:none; }
+        .ann.selected { outline:2px solid var(--blue-mid); outline-offset:1px; }
+        .ann-text { border:1px dashed var(--blue-core); padding:0.15em 0.3em; background:rgba(24,95,165,0.07); cursor:move; min-width:3em; outline:none;
+                    font-family:Helvetica,Arial,sans-serif; font-size:calc(var(--pt) * var(--ppt, 1) * 1px); line-height:1.2; color:#000; white-space:pre; }
+        .ann-text:focus { cursor:text; background:rgba(255,255,255,0.9); }
+        .ann-text:empty::before { content:attr(data-ph); color:#64748b; }
+        .ann-text::after { content:''; position:absolute; inset:-10px; }   /* bigger touch target on phones, where text is drawn at true page size */
+        .ann-sig { cursor:move; width:calc(var(--wf) * 100%); height:auto; border:1px dashed var(--blue-mid); -webkit-user-drag:none; user-select:none; }
 
         .modal { display:none; position:fixed; inset:0; background:rgba(4,44,83,0.6); z-index:2000; align-items:center; justify-content:center; padding:20px; }
-        .modal-content { background:var(--white); padding:2rem; border-radius:var(--radius); width:100%; max-width:480px; text-align:center; }
+        .modal-content { background:var(--white); padding:2rem 1.25rem; border-radius:var(--radius); width:100%; max-width:480px; text-align:center; }
         .modal-content h2 { font-size:1.2rem; font-weight:500; color:var(--blue-night); margin-bottom:0.4rem; }
         .modal-content p  { font-size:0.875rem; color:var(--text-muted); margin-bottom:1rem; }
+        .sig-msg { color:#a32d2d; font-size:0.82rem; min-height:1.2em; margin-bottom:6px; }
 
-        #sig-canvas { border:1.5px solid var(--blue-sky); border-radius:8px; width:100%; max-width:400px; cursor:crosshair; display:block; margin:0 auto 1rem; touch-action:none; }
+        #sig-canvas { border:1.5px solid var(--blue-sky); border-radius:8px; width:100%; max-width:400px; cursor:crosshair; display:block; margin:0 auto 0.5rem; touch-action:none; }
 
         .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; max-width:1100px; margin:0 auto 3rem; padding:0 5%; }
         .feature-card { background:var(--white); border:1px solid var(--blue-sky); border-radius:var(--radius); padding:1.25rem 1.5rem; }
@@ -84,17 +94,30 @@
 
         footer { background:var(--blue-night); color:var(--blue-sky); text-align:center; padding:1.5rem 5%; font-size:0.78rem; line-height:1.9; }
         footer .footer-brand { font-weight:500; color:var(--blue-ice); }
+        footer a { color:var(--blue-sky); }
 
         .fade-in { animation:fadeIn 0.4s ease; }
         @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+        /* printing prints the pages only, with what you added on top */
+        @media print {
+            nav, .hero, .upload-zone, .toolbar, .edit-hint, .features, footer, .modal { display:none !important; }
+            body { background:#fff; }
+            .workspace { padding:0; margin:0; max-width:none; }
+            #editor-container { background:none; padding:0; margin:0; display:block !important; }
+            #pages { max-width:none; }
+            .page { box-shadow:none; margin:0; break-after:page; }
+            .ann-text, .ann-sig { border-color:transparent; background:none; }
+            .ann.selected { outline:none; }
+        }
     </style>
 </head>
 <body>
 
     <nav>
-        <a class="nav-brand" href="#">
+        <a class="nav-brand" href="../../index.html" aria-label="nitmoi home: all tools">
             <div class="nav-logo">
-                <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <rect x="24" y="8" width="4" height="14" rx="2" fill="#E6F1FB"/>
                     <circle cx="26" cy="26" r="9" stroke="#E6F1FB" stroke-width="3" fill="none"/>
                     <rect x="18" y="38" width="16" height="3" rx="1.5" fill="#B5D4F4"/>
@@ -114,45 +137,44 @@
 
     <section class="hero">
         <h1>fill &amp; sign PDFs<br><span>without the subscription</span></h1>
-        <p>drag-and-drop text, draw your signature, export — done.</p>
+        <p>add text, draw your signature, download the filled PDF. done.</p>
         <p class="hero-pledge">we don't see it. we don't store it. we don't sell it.</p>
     </section>
 
     <main class="workspace">
-        <div class="upload-zone fade-in" id="drop-zone">
-            <span class="upload-icon">📄</span>
-            <h3>click or drag a PDF here to start</h3>
-            <p>processed entirely in your browser — nothing is uploaded</p>
-            <input type="file" id="pdf-input" accept="application/pdf">
-        </div>
+        <label class="upload-zone fade-in" id="drop-zone" for="pdf-input">
+            <span class="upload-icon" aria-hidden="true">📄</span>
+            <span class="uz-title">click or drag a PDF here to start</span>
+            <span class="uz-note">opened and saved entirely in your browser. nothing is uploaded</span>
+            <input type="file" id="pdf-input" accept="application/pdf,.pdf">
+        </label>
 
         <div id="editor-container">
-            <div class="toolbar">
-                <button class="btn btn-outline" id="add-text-btn">T &nbsp;add text</button>
-                <button class="btn btn-outline" id="open-sig-btn">🖋️ &nbsp;add signature</button>
-                <button class="btn btn-primary" id="download-btn">↓ &nbsp;export PDF</button>
+            <div class="toolbar" role="toolbar" aria-label="editing tools">
+                <button type="button" class="btn btn-outline" id="add-text-btn">T &nbsp;add text</button>
+                <button type="button" class="btn btn-outline" id="open-sig-btn">🖋️ &nbsp;add signature</button>
+                <button type="button" class="btn btn-outline" id="smaller-btn" disabled aria-label="make selected item smaller">− smaller</button>
+                <button type="button" class="btn btn-outline" id="bigger-btn" disabled aria-label="make selected item bigger">+ bigger</button>
+                <button type="button" class="btn btn-outline" id="delete-btn" disabled aria-label="delete selected item">🗑 delete</button>
+                <button type="button" class="btn btn-primary" id="download-btn">↓ &nbsp;download filled PDF</button>
             </div>
-            <div id="pdf-viewer-wrapper">
-                <div id="pdf-render-area">
-                    <div style="padding:80px 20px;text-align:center;color:#94a3b8;"><p>previewing document…</p></div>
-                </div>
-                <div class="annotation-layer" id="annotation-layer"></div>
-            </div>
+            <p class="edit-hint" id="edit-hint">new text and signatures go on the page in the middle of your screen. drag a box to move it, tap or click it to select it, tap a selected text box to type.</p>
+            <div id="pages" aria-label="your document"></div>
         </div>
     </main>
 
     <section class="features">
         <div class="feature-card">
             <h3>fill forms</h3>
-            <p>click anywhere on the document to add a text field. drag it into the perfect position.</p>
+            <p>press add text, drag the box to where it goes and type. works on every page of the document.</p>
         </div>
         <div class="feature-card">
             <h3>e-signatures</h3>
-            <p>draw your signature with a mouse or finger. resize and position it wherever you need.</p>
+            <p>draw your signature with a mouse or finger, drag it into place, and use smaller or bigger to fit the box.</p>
         </div>
         <div class="feature-card">
             <h3>private by design</h3>
-            <p>your document never leaves your browser. built to fix a problem, not to harvest your data.</p>
+            <p>your document is opened and saved inside your browser. built to fix a problem, not to harvest your data.</p>
         </div>
     </section>
 
@@ -160,98 +182,332 @@
         <div class="footer-brand">nitmoi</div>
         <div>necessity is the mother of invention</div>
         <div>your data never leaves your device &nbsp;·&nbsp; no account &nbsp;·&nbsp; no tracking &nbsp;·&nbsp; no nonsense</div>
+        <div>uses pdf.js (Apache 2.0) and pdf-lib (MIT), stored with this page, not loaded from anywhere else. works from the website, not from a downloaded copy</div>
+        <div><a href="../../index.html">back to all nitmoi tools</a></div>
     </footer>
 
-    <div class="modal" id="sig-modal">
+    <div class="modal" id="sig-modal" role="dialog" aria-modal="true" aria-labelledby="sig-title">
         <div class="modal-content">
-            <h2>create your signature</h2>
+            <h2 id="sig-title">create your signature</h2>
             <p>sign below using your mouse or finger</p>
-            <canvas id="sig-canvas" width="400" height="180"></canvas>
-            <div style="display:flex;gap:8px;justify-content:center;">
-                <button class="btn btn-outline" id="clear-sig">clear</button>
-                <button class="btn btn-primary" id="save-sig">apply signature</button>
-                <button class="btn btn-outline" onclick="closeModal()">cancel</button>
+            <canvas id="sig-canvas" width="400" height="180" role="img" aria-label="signature drawing area"></canvas>
+            <div class="sig-msg" id="sig-msg" role="alert"></div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline" id="clear-sig">clear</button>
+                <button type="button" class="btn btn-primary" id="save-sig">apply signature</button>
+                <button type="button" class="btn btn-outline" id="cancel-sig">cancel</button>
             </div>
         </div>
     </div>
 
+    <script src="vendor/pdf-lib.min.js"></script>
     <script>
+        // pdf.js is an ES module, and browsers refuse ES modules on pages opened from a file
+        window.addEventListener('load', () => setTimeout(() => {
+            if (window.pdfjsLib) return;
+            const z = document.querySelector('#drop-zone .uz-note');
+            z.textContent = location.protocol === 'file:'
+                ? 'swiftform needs to be opened from the website (nitmoi2u.github.io), not from a downloaded file.'
+                : 'swiftform could not start. try reloading the page.';
+            z.style.color = '#a32d2d';
+            document.getElementById('pdf-input').disabled = true;
+        }, 300));
+    </script>
+    <script type="module">
+        import * as pdfjsLib from './vendor/pdf.min.mjs';
+        window.pdfjsLib = pdfjsLib;
+        pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('vendor/pdf.worker.min.mjs', location.href).href;
+        const WASM_URL = new URL('vendor/wasm/', location.href).href;   // absolute: the worker would read a relative path from its own folder
+
         const pdfInput        = document.getElementById('pdf-input');
         const uploadZone      = document.getElementById('drop-zone');
         const editorContainer = document.getElementById('editor-container');
-        const pdfRenderArea   = document.getElementById('pdf-render-area');
-        const annotationLayer = document.getElementById('annotation-layer');
+        const pagesEl         = document.getElementById('pages');
         const sigCanvas       = document.getElementById('sig-canvas');
         const ctx             = sigCanvas.getContext('2d');
-        let isDrawing = false, lastX = 0, lastY = 0;
+        const TEXT_PT = 11;          // default text size, in PDF points
+        let pdfBytes = null, pages = [], selected = null, baseName = 'document';
 
-        pdfInput.addEventListener('change', function(e) {
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+        /* ---------- open and draw the PDF ---------- */
+        pdfInput.addEventListener('change', e => {
             const file = e.target.files[0];
-            if (file && file.type === 'application/pdf') {
-                const fileURL = URL.createObjectURL(file);
-                uploadZone.style.display = 'none';
-                editorContainer.style.display = 'flex';
-                pdfRenderArea.innerHTML = `<object data="${fileURL}" type="application/pdf" width="100%" height="850px"><embed src="${fileURL}" type="application/pdf"/></object>`;
-                annotationLayer.style.height = '850px';
-                annotationLayer.style.pointerEvents = 'auto';
-            } else {
-                alert('please upload a valid PDF file.');
+            if (!file) return;
+            if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) { alert('please choose a PDF file.'); return; }
+            baseName = file.name.replace(/\.pdf$/i, '') || 'document';
+            openPdf(file);
+        });
+
+        async function openPdf(file) {
+            const buf = new Uint8Array(await file.arrayBuffer());
+            let doc;
+            try {
+                // isEvalSupported:false was the fix for CVE-2024-4367 in old pdf.js. 6.5.438 no longer has that option or
+                // the code it switched off; it is kept so the setting is still off if the library is ever swapped back.
+                // The page CSP has no 'unsafe-eval' either.
+                doc = await pdfjsLib.getDocument({ data: buf.slice(), isEvalSupported: false, wasmUrl: WASM_URL }).promise;
+            } catch (err) {
+                alert(err && err.name === 'PasswordException'
+                    ? 'this PDF is password protected. swiftform cannot open protected PDFs yet.'
+                    : 'this file could not be opened as a PDF.');
+                return;
             }
-        });
-
-        document.getElementById('add-text-btn').addEventListener('click', () => {
-            const el = document.createElement('div');
-            el.className = 'draggable-text';
-            el.contentEditable = true;
-            el.innerText = 'type here…';
-            el.style.top = '100px'; el.style.left = '100px';
-            makeDraggable(el);
-            annotationLayer.appendChild(el);
-            el.focus();
-        });
-
-        document.getElementById('open-sig-btn').addEventListener('click', () => {
-            document.getElementById('sig-modal').style.display = 'flex';
-            ctx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
-        });
-
-        function closeModal() { document.getElementById('sig-modal').style.display = 'none'; }
-
-        function getPos(canvas, e) {
-            const rect = canvas.getBoundingClientRect();
-            return { x: (e.clientX ?? e.touches[0].clientX) - rect.left, y: (e.clientY ?? e.touches[0].clientY) - rect.top };
+            pdfBytes = buf; pages = []; select(null);
+            uploadZone.style.display = 'none';
+            editorContainer.style.display = 'flex';
+            pagesEl.innerHTML = '<div class="page-loading">opening document…</div>';
+            const wraps = [];
+            for (let i = 1; i <= doc.numPages; i++) {
+                const page = await doc.getPage(i);
+                const vp1  = page.getViewport({ scale: 1 });
+                const wrap = document.createElement('div'); wrap.className = 'page'; wrap.dataset.page = i - 1; wrap.dataset.ptw = vp1.width;
+                const canvas = document.createElement('canvas');
+                canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'page ' + i + ' of ' + doc.numPages);
+                const layer = document.createElement('div'); layer.className = 'annotation-layer';
+                wrap.append(canvas, layer);
+                if (i === 1) pagesEl.innerHTML = '';
+                pagesEl.appendChild(wrap);
+                const cssW  = wrap.clientWidth || 800;
+                let scale = cssW * Math.min(2, window.devicePixelRatio || 1) / vp1.width;
+                const maxPx = 12e6;                                   // keep phones from running out of memory
+                if (vp1.width * vp1.height * scale * scale > maxPx) scale = Math.sqrt(maxPx / (vp1.width * vp1.height));
+                const vp = page.getViewport({ scale });
+                canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+                await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+                pages.push({ wrap, layer, vp1 });
+                wrap.dataset.ready = '1';
+                setPpt(pages[pages.length - 1]);
+                wraps.push(wrap);
+            }
+            if ('ResizeObserver' in window) {
+                const ro = new ResizeObserver(() => pages.forEach(setPpt));
+                wraps.forEach(w => ro.observe(w));
+            }
         }
 
-        sigCanvas.addEventListener('mousedown',  e => { isDrawing=true; const p=getPos(sigCanvas,e); [lastX,lastY]=[p.x,p.y]; });
-        sigCanvas.addEventListener('mousemove',  e => { if(!isDrawing) return; const p=getPos(sigCanvas,e); ctx.beginPath(); ctx.moveTo(lastX,lastY); ctx.lineTo(p.x,p.y); ctx.strokeStyle='#042C53'; ctx.lineWidth=2; ctx.lineCap='round'; ctx.stroke(); [lastX,lastY]=[p.x,p.y]; });
-        window.addEventListener('mouseup',       () => isDrawing=false);
-        sigCanvas.addEventListener('touchstart', e => { e.preventDefault(); isDrawing=true; const p=getPos(sigCanvas,e); [lastX,lastY]=[p.x,p.y]; });
-        sigCanvas.addEventListener('touchmove',  e => { e.preventDefault(); if(!isDrawing) return; const p=getPos(sigCanvas,e); ctx.beginPath(); ctx.moveTo(lastX,lastY); ctx.lineTo(p.x,p.y); ctx.strokeStyle='#042C53'; ctx.lineWidth=2; ctx.lineCap='round'; ctx.stroke(); [lastX,lastY]=[p.x,p.y]; });
+        // css pixels per PDF point for this page, so text keeps the same size relative to the page on any screen
+        function setPpt(p) { p.wrap.style.setProperty('--ppt', p.wrap.clientWidth / p.vp1.width); }
 
-        document.getElementById('clear-sig').addEventListener('click', () => ctx.clearRect(0,0,sigCanvas.width,sigCanvas.height));
+        // the page in the middle of the screen, and where on it the middle is
+        function targetSpot() {
+            const mid = window.innerHeight / 2;
+            let best = pages[0], bestDist = Infinity;
+            for (const p of pages) {
+                const r = p.wrap.getBoundingClientRect();
+                const d = mid < r.top ? r.top - mid : (mid > r.bottom ? mid - r.bottom : 0);
+                if (d < bestDist) { bestDist = d; best = p; }
+            }
+            const r = best.wrap.getBoundingClientRect();
+            return { p: best, topPct: clamp((mid - r.top) / r.height * 100 - 3, 0, 90) };
+        }
+
+        /* ---------- selecting, moving, sizing, deleting ---------- */
+        function select(el) {
+            if (selected) selected.classList.remove('selected');
+            selected = el;
+            if (el) el.classList.add('selected');
+            ['smaller-btn', 'bigger-btn', 'delete-btn'].forEach(id => document.getElementById(id).disabled = !el);
+        }
+
+        function startEdit(el) {
+            el.focus();
+            const r = document.createRange(); r.selectNodeContents(el); r.collapse(false);
+            const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        }
+
+        function makeInteractive(el) {
+            el.addEventListener('pointerdown', e => {
+                if (el.classList.contains('ann-text') && document.activeElement === el) { select(el); return; }  // typing: leave the caret alone
+                e.preventDefault();
+                const wasSelected = selected === el;
+                select(el);
+                const layer = el.parentElement, lr = layer.getBoundingClientRect();
+                const sx = e.clientX, sy = e.clientY, ox = el.offsetLeft, oy = el.offsetTop;
+                let moved = false;
+                try { el.setPointerCapture(e.pointerId); } catch (_) {}
+                const move = ev => {
+                    const dx = ev.clientX - sx, dy = ev.clientY - sy;
+                    if (!moved && Math.hypot(dx, dy) < 4) return;
+                    moved = true;
+                    const x = clamp(ox + dx, 0, Math.max(0, lr.width  - el.offsetWidth));
+                    const y = clamp(oy + dy, 0, Math.max(0, lr.height - el.offsetHeight));
+                    el.style.left = (x / lr.width * 100) + '%';
+                    el.style.top  = (y / lr.height * 100) + '%';
+                };
+                const up = () => {
+                    el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+                    if (!moved && el.classList.contains('ann-text') && (wasSelected || e.pointerType === 'mouse')) startEdit(el);
+                };
+                el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+            });
+        }
+
+        // tapping the page itself clears the selection
+        pagesEl.addEventListener('pointerdown', e => { if (!e.target.closest('.ann')) { select(null); if (document.activeElement && document.activeElement.classList.contains('ann-text')) document.activeElement.blur(); } });
+
+        function resizeSelected(f) {
+            if (!selected) return;
+            if (selected.classList.contains('ann-text')) {
+                const pt = clamp(parseFloat(selected.style.getPropertyValue('--pt')) * f, 6, 40);
+                selected.style.setProperty('--pt', pt.toFixed(2));
+            } else {
+                const wf = clamp(parseFloat(selected.style.getPropertyValue('--wf')) * f, 0.05, 0.9);
+                selected.style.setProperty('--wf', wf.toFixed(4));
+            }
+        }
+        function deleteSelected() { if (!selected) return; const el = selected; select(null); el.remove(); }
+        document.getElementById('smaller-btn').addEventListener('click', () => resizeSelected(1 / 1.15));
+        document.getElementById('bigger-btn').addEventListener('click', () => resizeSelected(1.15));
+        document.getElementById('delete-btn').addEventListener('click', deleteSelected);
+        document.addEventListener('keydown', e => {
+            if ((e.key === 'Delete' || e.key === 'Backspace') && selected && document.activeElement !== selected) { e.preventDefault(); deleteSelected(); }
+        });
+
+        /* ---------- text ---------- */
+        document.getElementById('add-text-btn').addEventListener('click', () => {
+            if (!pages.length) return;
+            const { p, topPct } = targetSpot();
+            const el = document.createElement('div');
+            el.className = 'ann ann-text';
+            el.contentEditable = 'true';
+            el.dataset.ph = 'type here';
+            el.setAttribute('role', 'textbox'); el.setAttribute('aria-label', 'text on page ' + (pages.indexOf(p) + 1));
+            el.style.setProperty('--pt', TEXT_PT);
+            el.style.left = '10%'; el.style.top = topPct + '%';
+            el.addEventListener('input', () => { if (el.textContent === '') el.innerHTML = ''; });   // keeps the placeholder working
+            el.addEventListener('paste', ev => { ev.preventDefault(); document.execCommand('insertText', false, (ev.clipboardData || window.clipboardData).getData('text/plain')); });
+            makeInteractive(el);
+            p.layer.appendChild(el);
+            select(el);
+            startEdit(el);
+        });
+
+        /* ---------- signature ---------- */
+        let isDrawing = false, hasInk = false, lastX = 0, lastY = 0;
+        const sigMsg = document.getElementById('sig-msg');
+        function clearSig() { ctx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); hasInk = false; sigMsg.textContent = ''; }
+        document.getElementById('open-sig-btn').addEventListener('click', () => {
+            if (!pages.length) return;
+            document.getElementById('sig-modal').style.display = 'flex';
+            clearSig();
+        });
+        function closeModal() { document.getElementById('sig-modal').style.display = 'none'; }
+        document.getElementById('cancel-sig').addEventListener('click', closeModal);
+
+        // convert screen position to the canvas's own 400x180 grid, whatever size it is shown at
+        function getPos(e) {
+            const r = sigCanvas.getBoundingClientRect();
+            return { x: (e.clientX - r.left - sigCanvas.clientLeft) * sigCanvas.width  / sigCanvas.clientWidth,
+                     y: (e.clientY - r.top  - sigCanvas.clientTop)  * sigCanvas.height / sigCanvas.clientHeight };
+        }
+        sigCanvas.addEventListener('pointerdown', e => { e.preventDefault(); isDrawing = true; try { sigCanvas.setPointerCapture(e.pointerId); } catch (_) {} const p = getPos(e); [lastX, lastY] = [p.x, p.y]; });
+        sigCanvas.addEventListener('pointermove', e => {
+            if (!isDrawing) return;
+            const p = getPos(e);
+            ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(p.x, p.y);
+            ctx.strokeStyle = '#042C53'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+            [lastX, lastY] = [p.x, p.y]; hasInk = true; sigMsg.textContent = '';
+        });
+        ['pointerup', 'pointercancel'].forEach(t => sigCanvas.addEventListener(t, () => isDrawing = false));
+        document.getElementById('clear-sig').addEventListener('click', clearSig);
+
+        // crop the drawing to the ink so it can be sized sensibly
+        function trimmedSignature() {
+            const { width: w, height: h } = sigCanvas, d = ctx.getImageData(0, 0, w, h).data;
+            let x0 = w, y0 = h, x1 = -1, y1 = -1;
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+            if (x1 < 0) return null;
+            const pad = 4; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(w - 1, x1 + pad); y1 = Math.min(h - 1, y1 + pad);
+            const c = document.createElement('canvas'); c.width = x1 - x0 + 1; c.height = y1 - y0 + 1;
+            c.getContext('2d').drawImage(sigCanvas, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
+            return { url: c.toDataURL('image/png'), w: c.width };
+        }
 
         document.getElementById('save-sig').addEventListener('click', () => {
+            const t = hasInk ? trimmedSignature() : null;
+            if (!t) { sigMsg.textContent = 'draw your signature first'; return; }
+            const { p, topPct } = targetSpot();
             const img = document.createElement('img');
-            img.src = sigCanvas.toDataURL();
-            img.className = 'draggable-signature';
-            img.style.top = '150px'; img.style.left = '150px';
-            makeDraggable(img);
-            annotationLayer.appendChild(img);
+            img.src = t.url; img.alt = 'your signature'; img.draggable = false;
+            img.className = 'ann ann-sig';
+            img.style.setProperty('--wf', clamp(t.w / sigCanvas.width * 0.4, 0.08, 0.45).toFixed(4));
+            img.style.left = '15%'; img.style.top = topPct + '%';
+            makeInteractive(img);
+            p.layer.appendChild(img);
+            select(img);
             closeModal();
         });
 
-        function makeDraggable(el) {
-            let p1=0,p2=0,p3=0,p4=0;
-            el.onmousedown = function(e) {
-                if (e.target.contentEditable==='true' && e.target===document.activeElement) return;
-                e.preventDefault();
-                p3=e.clientX; p4=e.clientY;
-                document.onmouseup   = () => { document.onmouseup=null; document.onmousemove=null; };
-                document.onmousemove = function(e) { p1=p3-e.clientX; p2=p4-e.clientY; p3=e.clientX; p4=e.clientY; el.style.top=(el.offsetTop-p2)+'px'; el.style.left=(el.offsetLeft-p1)+'px'; };
-            };
+        /* ---------- write a new PDF ---------- */
+        // display box (in PDF points, page as shown) to PDF user space, so rotated pages come out right
+        function placement(vp1, x, y) {
+            const a = vp1.convertToPdfPoint(x, y), b = vp1.convertToPdfPoint(x + 1, y);
+            return { x: a[0], y: a[1], rot: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI };
         }
 
-        document.getElementById('download-btn').addEventListener('click', () => window.print());
+        function textAsPng(lines, pt, w, h) {
+            const k = 4, c = document.createElement('canvas');
+            c.width = Math.ceil(w * k); c.height = Math.ceil(h * k);
+            const g = c.getContext('2d'); g.fillStyle = '#000'; g.font = (pt * k) + 'px Helvetica, Arial, sans-serif';
+            lines.forEach((ln, j) => g.fillText(ln, 0.3 * pt * k, (0.15 * pt + j * 1.2 * pt + 0.95 * pt) * k));
+            return c.toDataURL('image/png');
+        }
+
+        async function exportPdf() {
+            if (!pdfBytes) return;
+            const btn = document.getElementById('download-btn');
+            const anns = pages.flatMap((p, i) => [...p.layer.querySelectorAll('.ann')].map(el => ({ el, i })));
+            const filled = anns.filter(a => a.el.classList.contains('ann-sig') || a.el.innerText.trim() !== '');
+            if (!filled.length && !confirm('nothing has been added yet. download the PDF anyway?')) return;
+            btn.disabled = true;
+            try {
+                const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
+                let out;
+                try { out = await PDFDocument.load(pdfBytes); }
+                catch (err) { alert('this PDF is protected against changes, so swiftform cannot save into it.'); return; }
+                const font = await out.embedFont(StandardFonts.Helvetica);
+                const outPages = out.getPages();
+                for (const { el, i } of filled) {
+                    const { layer, vp1 } = pages[i], page = outPages[i];
+                    const k = vp1.width / layer.clientWidth;           // PDF points per screen pixel
+                    const x = el.offsetLeft * k, y = el.offsetTop * k, w = el.offsetWidth * k, h = el.offsetHeight * k;
+                    if (el.classList.contains('ann-sig')) {
+                        const png = await out.embedPng(el.src);
+                        const pl = placement(vp1, x, y + h);           // bottom-left corner as seen on screen
+                        page.drawImage(png, { x: pl.x, y: pl.y, width: w, height: h, rotate: degrees(pl.rot) });
+                        continue;
+                    }
+                    const pt = parseFloat(el.style.getPropertyValue('--pt'));
+                    const lines = el.innerText.replace(/\n$/, '').split('\n');
+                    let ok = true;
+                    try { lines.forEach(l => font.encodeText(l)); } catch (_) { ok = false; }
+                    if (ok) {
+                        lines.forEach((ln, j) => {
+                            const pl = placement(vp1, x + 0.3 * pt, y + 0.15 * pt + j * 1.2 * pt + 0.95 * pt);   // baseline of line j
+                            page.drawText(ln, { x: pl.x, y: pl.y, size: pt, font, color: rgb(0, 0, 0), rotate: degrees(pl.rot) });
+                        });
+                    } else {
+                        // characters the built-in PDF font cannot show (emoji, some accents): put the text in as a picture
+                        const png = await out.embedPng(textAsPng(lines, pt, w, h));
+                        const pl = placement(vp1, x, y + h);
+                        page.drawImage(png, { x: pl.x, y: pl.y, width: w, height: h, rotate: degrees(pl.rot) });
+                    }
+                }
+                const bytes = await out.save();
+                const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+                const a = document.createElement('a');
+                a.href = url; a.download = baseName + '-filled.pdf';
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 2000);
+            } catch (err) {
+                console.error(err);
+                alert('something went wrong saving the PDF. nothing was uploaded; your document is still open here.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+        document.getElementById('download-btn').addEventListener('click', exportPdf);
     </script>
 </body>
 </html>

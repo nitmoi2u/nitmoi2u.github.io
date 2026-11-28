@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>stocktap | nitmoi</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://world.openfoodfacts.org; base-uri 'none'; form-action 'none'">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Crect width='52' height='52' rx='12' fill='%23185FA5'/%3E%3Crect x='24' y='8' width='4' height='14' rx='2' fill='%23E6F1FB'/%3E%3Ccircle cx='26' cy='26' r='9' stroke='%23E6F1FB' stroke-width='3' fill='none'/%3E%3Crect x='18' y='38' width='16' height='3' rx='1.5' fill='%23B5D4F4'/%3E%3Crect x='21' y='43' width='10' height='3' rx='1.5' fill='%23B5D4F4'/%3E%3C/svg%3E">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
         :root {
             --blue-night: #042C53;
             --blue-core:  #185FA5;
@@ -14,7 +15,7 @@
             --blue-ice:   #E6F1FB;
             --white:      #ffffff;
             --text-main:  #1e293b;
-            --text-muted: #64748b;
+            --text-muted: #475569;
             --success-bg: #e8f8f1;
             --success-tx: #0f6e56;
             --danger-bg:  #fde8e8;
@@ -23,7 +24,7 @@
             --warn-tx:    #854f0b;
             --radius:     12px;
         }
-        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; }
         body { background:var(--blue-ice); color:var(--text-main); min-height:100vh; }
 
         nav { display:flex; justify-content:space-between; align-items:center; padding:1rem 5%; background:var(--blue-night); position:sticky; top:0; z-index:100; }
@@ -44,7 +45,7 @@
         .tab.active { background:var(--blue-core); color:var(--white); border-color:var(--blue-core); }
 
         .card { background:var(--white); border:1px solid var(--blue-sky); border-radius:var(--radius); padding:1.25rem; margin-bottom:1rem; }
-        .section-label { font-size:0.7rem; font-weight:500; text-transform:uppercase; letter-spacing:0.07em; color:var(--blue-core); margin-bottom:10px; }
+        .section-label { font-size:0.7rem; font-weight:500; letter-spacing:0.02em; color:var(--blue-core); margin-bottom:10px; }
 
         .input-row { display:flex; flex-direction:column; gap:5px; margin-bottom:10px; }
         .input-row label { font-size:0.82rem; color:var(--text-muted); }
@@ -106,6 +107,16 @@
 
         .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--blue-night); color:var(--blue-ice); padding:9px 18px; border-radius:999px; font-size:0.82rem; font-weight:500; opacity:0; transition:opacity 0.25s; pointer-events:none; z-index:999; white-space:nowrap; }
         .toast.show { opacity:1; }
+        button.tab, button.cat-pill { font:inherit; font-size:0.8rem; font-weight:500; }
+        button.cat-pill { font-size:0.78rem; font-weight:400; }
+        .item-ctl { display:flex; align-items:center; gap:4px; margin-top:6px; }
+        .item-ctl button { min-width:30px; height:28px; border:1px solid var(--blue-sky); border-radius:6px; background:var(--white); color:var(--blue-night); cursor:pointer; font-size:0.8rem; padding:0 8px; }
+        .item-ctl button.danger, .btn-danger { color:var(--danger-tx); }
+        .lookup-row { display:flex; align-items:flex-start; gap:8px; text-align:left; margin-top:12px; font-size:0.78rem; color:var(--text-muted); line-height:1.5; }
+        .lookup-row input { margin-top:3px; width:auto; flex-shrink:0; }
+        .privacy-text { white-space:normal; }
+        footer a { color:var(--blue-sky); }
+        @media (max-width:420px) { .privacy-badge { max-width:150px; } .privacy-text { font-size:0.66rem; line-height:1.25; } }
 
         footer { background:var(--blue-night); color:var(--blue-sky); text-align:center; padding:1.5rem 5%; font-size:0.78rem; line-height:1.9; margin-top:2rem; }
         footer .footer-brand { font-weight:500; color:var(--blue-ice); }
@@ -117,9 +128,9 @@
 <body>
 
 <nav>
-    <a class="nav-brand" href="#">
+    <a class="nav-brand" href="../../index.html" aria-label="nitmoi home: all tools">
         <div class="nav-logo">
-            <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <rect x="24" y="8" width="4" height="14" rx="2" fill="#E6F1FB"/>
                 <circle cx="26" cy="26" r="9" stroke="#E6F1FB" stroke-width="3" fill="none"/>
                 <rect x="18" y="38" width="16" height="3" rx="1.5" fill="#B5D4F4"/>
@@ -133,34 +144,38 @@
     </a>
     <div class="privacy-badge">
         <div class="privacy-dot"></div>
-        <span class="privacy-text">your data never leaves your device</span>
+        <span class="privacy-text">your counts stay on this device</span>
     </div>
 </nav>
 
 <div class="app-shell">
 
-    <div class="tab-row">
-        <div class="tab active" id="tab-scan"    onclick="switchTab('scan')">scan</div>
-        <div class="tab"        id="tab-count"   onclick="switchTab('count')">count</div>
-        <div class="tab"        id="tab-history" onclick="switchTab('history')">history</div>
-        <div class="tab"        id="tab-cache"   onclick="switchTab('cache')">products</div>
+    <div class="tab-row" role="tablist" aria-label="sections">
+        <button type="button" class="tab active" id="tab-scan"    role="tab" aria-selected="true"  onclick="switchTab('scan')">scan</button>
+        <button type="button" class="tab"        id="tab-count"   role="tab" aria-selected="false" onclick="switchTab('count')">count</button>
+        <button type="button" class="tab"        id="tab-history" role="tab" aria-selected="false" onclick="switchTab('history')">history</button>
+        <button type="button" class="tab"        id="tab-cache"   role="tab" aria-selected="false" onclick="switchTab('cache')">products</button>
     </div>
 
     <!-- SCAN -->
     <div id="view-scan">
         <div class="scan-zone" id="scan-zone">
-            <span class="scan-icon">📷</span>
-            <h3>scan or enter barcode</h3>
-            <p>point camera at barcode, or type it below</p>
+            <span class="scan-icon" aria-hidden="true">🔢</span>
+            <h3 id="scan-heading">enter a barcode</h3>
+            <p>type or paste the number under the barcode. a USB or Bluetooth barcode scanner that types into this box works too.</p>
             <div class="barcode-input-row">
-                <input type="text" id="barcode-input" placeholder="e.g. 5000267024554" inputmode="numeric">
-                <button class="btn btn-primary" onclick="lookupBarcode()">look up</button>
+                <input type="text" id="barcode-input" placeholder="e.g. 5000267024554" inputmode="numeric" aria-labelledby="scan-heading">
+                <button type="button" class="btn btn-primary" onclick="lookupBarcode()">look up</button>
             </div>
+            <label class="lookup-row" for="lookup-toggle">
+                <input type="checkbox" id="lookup-toggle" onchange="setLookup(this.checked)">
+                <span id="lookup-text">look up new barcodes on Open Food Facts. when on, a barcode that is not already saved here is sent to world.openfoodfacts.org, which (like any website) also sees your IP address. your counts are never sent. turn off to type product details yourself.</span>
+            </label>
         </div>
 
         <div class="product-card" id="product-card">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
-                <div class="product-name" id="pc-name">—</div>
+                <div class="product-name" id="pc-name">-</div>
                 <span class="cache-badge" id="pc-cache-badge"></span>
             </div>
             <div class="product-meta">
@@ -169,27 +184,27 @@
                 <span id="pc-cat"></span>
             </div>
             <div class="divider"></div>
-            <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:8px;">quantity in stock</div>
-            <div class="qty-row">
-                <button class="qty-btn" onclick="adjustQty(-1)">−</button>
-                <div class="qty-display" id="qty-display">1</div>
-                <button class="qty-btn" onclick="adjustQty(1)">+</button>
+            <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:8px;" id="qty-label">quantity in stock</div>
+            <div class="qty-row" role="group" aria-labelledby="qty-label">
+                <button type="button" class="qty-btn" aria-label="one less" onclick="adjustQty(-1)">−</button>
+                <div class="qty-display" id="qty-display" aria-live="polite">1</div>
+                <button type="button" class="qty-btn" aria-label="one more" onclick="adjustQty(1)">+</button>
                 <div class="qty-unit" id="qty-unit"></div>
             </div>
             <div class="divider"></div>
             <div class="btn-row">
-                <button class="btn btn-full" onclick="clearScan()">cancel</button>
-                <button class="btn btn-primary btn-full" onclick="addToCount()">+ add to count</button>
+                <button type="button" class="btn btn-full" onclick="clearScan()">cancel</button>
+                <button type="button" class="btn btn-primary btn-full" onclick="addToCount()">+ add to count</button>
             </div>
         </div>
 
         <div class="card" id="manual-card" style="display:none;">
-            <div class="section-label">product not found — add manually</div>
-            <div class="input-row"><label>product name</label><input type="text" id="m-name" placeholder="e.g. Guinness Draught 440ml"></div>
-            <div class="input-row"><label>brand</label><input type="text" id="m-brand" placeholder="e.g. Guinness"></div>
-            <div class="input-row"><label>size / unit</label><input type="text" id="m-size" placeholder="e.g. 440ml, 70cl, 1L"></div>
+            <div class="section-label" id="manual-heading">product not found, add it yourself</div>
+            <div class="input-row"><label for="m-name">product name</label><input type="text" id="m-name" placeholder="e.g. Guinness Draught 440ml" maxlength="200"></div>
+            <div class="input-row"><label for="m-brand">brand</label><input type="text" id="m-brand" placeholder="e.g. Guinness" maxlength="200"></div>
+            <div class="input-row"><label for="m-size">size / unit</label><input type="text" id="m-size" placeholder="e.g. 440ml, 70cl, 1L" maxlength="200"></div>
             <div class="input-row">
-                <label>category</label>
+                <label for="m-cat">category</label>
                 <select id="m-cat">
                     <option value="beer">beer</option>
                     <option value="wine">wine</option>
@@ -200,8 +215,8 @@
                 </select>
             </div>
             <div class="btn-row">
-                <button class="btn btn-full" onclick="cancelManual()">cancel</button>
-                <button class="btn btn-primary btn-full" onclick="saveManual()">save &amp; add to count</button>
+                <button type="button" class="btn btn-full" onclick="cancelManual()">cancel</button>
+                <button type="button" class="btn btn-primary btn-full" onclick="saveManual()">save &amp; add to count</button>
             </div>
         </div>
     </div>
@@ -213,19 +228,19 @@
             <div class="stat"><div class="stat-label">total units</div><div class="stat-value" id="c-units">0</div></div>
         </div>
         <div class="card">
-            <div class="section-label">count name <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted);">(optional)</span></div>
+            <label class="section-label" for="count-name" style="display:block;">count name <span style="font-weight:400;letter-spacing:0;color:var(--text-muted);">(optional)</span></label>
             <input type="text" id="count-name" placeholder="e.g. monday morning, end of week…" maxlength="60">
         </div>
         <div class="card">
             <div class="section-label">current count</div>
-            <div id="count-filter" class="cat-row"></div>
+            <div id="count-filter" class="cat-row" role="group" aria-label="filter by category"></div>
             <div id="count-list">
                 <div class="empty-state"><span class="empty-icon">📦</span>nothing scanned yet<br>go to the scan tab to add items</div>
             </div>
         </div>
         <div class="btn-row">
-            <button class="btn btn-full" onclick="clearCount()">🗑 clear count</button>
-            <button class="btn btn-primary btn-full" onclick="saveCount()">⚑ save count</button>
+            <button type="button" class="btn btn-full" onclick="clearCount()">🗑 clear count</button>
+            <button type="button" class="btn btn-primary btn-full" onclick="saveCount()">⚑ save count</button>
         </div>
     </div>
 
@@ -233,34 +248,40 @@
     <div id="view-history" style="display:none;">
         <div class="stat-grid">
             <div class="stat"><div class="stat-label">counts saved</div><div class="stat-value" id="h-counts">0</div></div>
-            <div class="stat"><div class="stat-label">products tracked</div><div class="stat-value" id="h-products">0</div></div>
+            <div class="stat"><div class="stat-label">products counted</div><div class="stat-value" id="h-products">0</div></div>
         </div>
         <div class="card">
             <div class="section-label">saved counts</div>
             <div id="history-list"><div class="empty-state"><span class="empty-icon">📋</span>no counts saved yet</div></div>
         </div>
         <div class="btn-row">
-            <button class="btn btn-full" onclick="exportCSV()">↓ export CSV</button>
-            <button class="btn btn-full" onclick="exportJSON()">↓ export JSON</button>
+            <button type="button" class="btn btn-full" onclick="exportCSV()">↓ export latest CSV</button>
+            <button type="button" class="btn btn-full" onclick="exportJSON()">↓ backup JSON</button>
         </div>
+        <div class="btn-row" style="margin-top:8px;">
+            <button type="button" class="btn btn-full" onclick="document.getElementById('import-file').click()">↑ load backup JSON</button>
+            <input type="file" id="import-file" accept=".json,application/json" hidden aria-label="choose a stocktap backup file" onchange="importJSON(event)">
+            <button type="button" class="btn btn-full btn-danger" onclick="deleteAllData()">🗑 delete all stocktap data</button>
+        </div>
+        <p style="font-size:0.75rem;color:var(--text-muted);text-align:center;margin-top:8px;line-height:1.6;">counts and products are kept in this browser only. clearing your browser data deletes them. a JSON backup can be loaded on another device; counts and products already there are kept.</p>
     </div>
 
     <!-- PRODUCTS -->
     <div id="view-cache" style="display:none;">
         <div class="stat-grid">
-            <div class="stat"><div class="stat-label">cached products</div><div class="stat-value" id="cache-count">0</div></div>
-            <div class="stat"><div class="stat-label">manual entries</div><div class="stat-value" id="cache-manual">0</div></div>
+            <div class="stat"><div class="stat-label">saved products</div><div class="stat-value" id="cache-count">0</div></div>
+            <div class="stat"><div class="stat-label">added by hand</div><div class="stat-value" id="cache-manual">0</div></div>
         </div>
         <div class="card">
-            <div class="section-label">product cache</div>
-            <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">products are looked up once then stored here for instant offline access.</p>
-            <div id="cache-list"><div class="empty-state"><span class="empty-icon">🗄️</span>no products cached yet</div></div>
+            <div class="section-label">saved products</div>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">once a product is looked up or typed in, it is kept in this browser, so scanning it again works without internet.</p>
+            <div id="cache-list"><div class="empty-state"><span class="empty-icon">🗄️</span>no products saved yet</div></div>
         </div>
         <div class="btn-row">
-            <button class="btn btn-full" onclick="refreshStaleProducts()"><span id="refresh-label">↻ refresh stale products</span></button>
-            <button class="btn btn-full" onclick="clearCache()">🗑 clear cache</button>
+            <button type="button" class="btn btn-full" onclick="refreshStaleProducts()"><span id="refresh-label">↻ refresh stale products</span></button>
+            <button type="button" class="btn btn-full" onclick="clearCache()">🗑 clear saved products</button>
         </div>
-        <p style="font-size:0.75rem;color:var(--text-muted);text-align:center;margin-top:8px;">stale = not verified in 30+ days</p>
+        <p style="font-size:0.75rem;color:var(--text-muted);text-align:center;margin-top:8px;">stale = not checked with Open Food Facts in 30+ days, or typed in while offline. refreshing sends those barcodes to Open Food Facts.</p>
     </div>
 
 </div>
@@ -268,16 +289,67 @@
 <footer>
     <div class="footer-brand">nitmoi</div>
     <div>necessity is the mother of invention</div>
-    <div>your data never leaves your device &nbsp;·&nbsp; no account &nbsp;·&nbsp; no tracking &nbsp;·&nbsp; no nonsense</div>
+    <div>your counts stay on this device. new barcodes are looked up on Open Food Facts unless you turn that off &nbsp;·&nbsp; no account &nbsp;·&nbsp; no tracking</div>
+    <div><a href="../../index.html">back to all nitmoi tools</a></div>
 </footer>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-    let productCache = JSON.parse(localStorage.getItem('st_cache')   || '{}');
-    let currentCount = JSON.parse(localStorage.getItem('st_count')   || '[]');
-    let countHistory = JSON.parse(localStorage.getItem('st_history') || '[]');
-    let currentBarcode = null, currentQty = 1, currentProduct = null, activeFilter = 'all';
+    /* ---------- helpers ---------- */
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const str = (v, max) => (typeof v === 'string' ? v : '').slice(0, max || 200);
+    const isNum = x => typeof x === 'number' && Number.isFinite(x);
+    const STALE_MS = 30*24*60*60*1000;
+
+    /* ---------- checked storage ---------- */
+    function cleanProduct(p) {
+        if (!p || typeof p !== 'object' || typeof p.barcode !== 'string' || !p.barcode || p.barcode.length > 64 || typeof p.name !== 'string') return null;
+        return { barcode:p.barcode, name:str(p.name), brand:str(p.brand), size:str(p.size), category:str(p.category, 40),
+                 source:['api','manual','offline'].includes(p.source) ? p.source : 'manual',
+                 cached:isNum(p.cached) ? p.cached : 0, lastSeen:isNum(p.lastSeen) ? p.lastSeen : 0, cv:p.cv === 2 ? 2 : 1 };
+    }
+    function cleanItem(i) {
+        if (!i || typeof i !== 'object' || typeof i.barcode !== 'string' || typeof i.name !== 'string') return null;
+        if (!Number.isInteger(i.qty) || i.qty < 0 || i.qty > 1000000) return null;
+        return { barcode:i.barcode.slice(0,64), name:str(i.name), brand:str(i.brand), size:str(i.size), category:str(i.category, 40), qty:i.qty, ts:isNum(i.ts) ? i.ts : 0 };
+    }
+    function cleanCount(c) {
+        if (!c || typeof c !== 'object' || !Array.isArray(c.items) || !isNum(c.ts) || typeof c.date !== 'string') return null;
+        const items = c.items.map(cleanItem);
+        if (items.some(x => !x)) return null;
+        return { name:str(c.name, 60), date:c.date.slice(0, 40), items, ts:c.ts };
+    }
+    function loadJSON(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (e) { return fallback; } }
+    function cleanCache(obj) {
+        const out = {};
+        if (obj && typeof obj === 'object' && !Array.isArray(obj)) Object.values(obj).map(cleanProduct).filter(Boolean).forEach(p => out[p.barcode] = p);
+        return out;
+    }
+    let productCache = cleanCache(loadJSON('st_cache', {}));
+    let currentCount = (Array.isArray(loadJSON('st_count', [])) ? loadJSON('st_count', []) : []).map(cleanItem).filter(Boolean);
+    let countHistory = (Array.isArray(loadJSON('st_history', [])) ? loadJSON('st_history', []) : []).map(cleanCount).filter(Boolean);
+    let settings     = Object.assign({ lookup:true }, loadJSON('st_settings', {}));
+
+    // products looked up by the older version got their category from a guesser that matched parts of words
+    // ("gin" in "Original"). That version did not keep Open Food Facts' category list, so guess again from the name,
+    // once per product. Typed-in products are never changed.
+    (function recategoriseOld() {
+        let changed = false;
+        Object.values(productCache).forEach(p => {
+            if (p.cv === 2) return;
+            p.cv = 2; changed = true;
+            if (p.source !== 'api') return;
+            const g = guessCategory('', p.name);
+            if (g === 'other') { p.cached = 0; return; }   // name is not enough: shown as stale so "refresh stale products" re-guesses it with Open Food Facts' categories
+            if (g !== p.category) {
+                p.category = g;
+                currentCount.forEach(i => { if (i.barcode === p.barcode) i.category = g; });
+            }
+        });
+        if (changed) save();
+    })();
+    let currentBarcode = null, currentQty = 1, currentProduct = null, activeFilter = 'all', pendingSource = 'manual';
 
     function save() {
         localStorage.setItem('st_cache',   JSON.stringify(productCache));
@@ -285,27 +357,61 @@
         localStorage.setItem('st_history', JSON.stringify(countHistory));
     }
 
+    let toastTimer = null;
     function showToast(msg) {
         const t = document.getElementById('toast');
         t.textContent = msg;
         t.classList.add('show');
-        setTimeout(() => t.classList.remove('show'), 2500);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function setLookup(on) {
+        settings.lookup = !!on;
+        localStorage.setItem('st_settings', JSON.stringify(settings));
+        showToast(on ? 'Open Food Facts lookup on' : 'lookup off: new products are typed in by hand');
     }
 
     function switchTab(t) {
         ['scan','count','history','cache'].forEach(n => {
             document.getElementById('view-'+n).style.display = n===t?'block':'none';
-            document.getElementById('tab-'+n).classList.toggle('active', n===t);
+            const tab = document.getElementById('tab-'+n);
+            tab.classList.toggle('active', n===t);
+            tab.setAttribute('aria-selected', String(n===t));
         });
         if (t==='count')   renderCount();
         if (t==='history') renderHistory();
         if (t==='cache')   renderCache();
     }
 
+    function hideProductCard() {
+        currentProduct = null;
+        document.getElementById('product-card').classList.remove('visible');
+    }
+
+    function showManual(source, heading) {
+        hideProductCard();
+        pendingSource = source;
+        document.getElementById('manual-heading').textContent = heading;
+        document.getElementById('manual-card').style.display = 'block';
+        document.getElementById('m-name').focus();
+    }
+
+    async function fetchOFF(barcode) {
+        const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(barcode)}.json`);
+        if (res.status >= 500) throw new Error('server ' + res.status);
+        let data = null;
+        try { data = await res.json(); } catch (e) { if (res.ok) throw e; }
+        return data && data.status === 1 && data.product ? data.product : null;
+    }
+
     async function lookupBarcode() {
         const input   = document.getElementById('barcode-input');
         const barcode = input.value.trim().replace(/\D/g,'');
         if (!barcode || barcode.length < 8) { showToast('enter a valid barcode'); return; }
+        // a new lookup always starts clean, so an old product can never be saved under a new barcode
+        hideProductCard();
+        document.getElementById('manual-card').style.display = 'none';
         currentBarcode = barcode;
         currentQty     = 1;
 
@@ -315,23 +421,22 @@
             showProductCard(productCache[barcode], true);
             return;
         }
+        if (!settings.lookup) { showManual('manual', 'new product, add its details'); return; }
 
-        const h3 = document.getElementById('scan-zone').querySelector('h3');
+        const h3 = document.getElementById('scan-heading');
         h3.innerHTML = '<span class="spinner"></span>looking up product…';
-
         try {
-            const res  = await fetch(`https://world.openfoodfacts.org/api/v0/product/${barcode}.json`);
-            const data = await res.json();
-            h3.textContent = 'scan or enter barcode';
-            if (data.status === 1 && data.product) {
-                const p = data.product;
+            const p = await fetchOFF(barcode);
+            h3.textContent = 'enter a barcode';
+            if (currentBarcode !== barcode) return;  // user moved on while we waited
+            if (p) {
                 const product = {
                     barcode,
-                    name:     p.product_name || p.product_name_en || 'unknown product',
-                    brand:    p.brands  || '',
-                    size:     p.quantity || '',
-                    category: guessCategory(p.categories||'', p.product_name||''),
-                    source:   'api',
+                    name:     str(p.product_name || p.product_name_en) || 'unknown product',
+                    brand:    str(p.brands),
+                    size:     str(p.quantity),
+                    category: guessCategory(typeof p.categories === 'string' ? p.categories : '', str(p.product_name)),
+                    source:   'api', cv: 2,
                     cached:   Date.now(),
                     lastSeen: Date.now()
                 };
@@ -339,23 +444,23 @@
                 save();
                 showProductCard(product, false);
             } else {
-                document.getElementById('manual-card').style.display = 'block';
-                document.getElementById('m-name').focus();
+                showManual('manual', 'not found on Open Food Facts, add it yourself');
             }
         } catch(e) {
-            document.getElementById('scan-zone').querySelector('h3').textContent = 'scan or enter barcode';
-            document.getElementById('manual-card').style.display = 'block';
-            showToast('offline — enter product manually');
+            h3.textContent = 'enter a barcode';
+            showManual('offline', 'could not reach Open Food Facts, add it yourself for now');
+            showToast('offline: enter product by hand');
         }
     }
 
+    // whole-word matches, soft drinks checked first so "ginger ale" and "cola" are not beer or spirits
     function guessCategory(cats, name) {
         const c = (cats+' '+name).toLowerCase();
-        if (/beer|lager|ale|stout|cider/.test(c))        return 'beer';
-        if (/wine|prosecco|champagne/.test(c))            return 'wine';
-        if (/spirit|whisky|vodka|gin|rum|brandy/.test(c)) return 'spirits';
-        if (/soft|juice|cola|water|energy/.test(c))       return 'soft drink';
-        if (/food|snack|crisp|nut/.test(c))               return 'food';
+        if (/\b(soft drinks?|juices?|colas?|coca-cola|pepsi|lemonade|sodas?|tonic|mixers?|energy drinks?|ginger ale|ginger beer|mineral water|waters?)\b/.test(c)) return 'soft drink';
+        if (/\b(beers?|lagers?|ales?|stouts?|ciders?|ipa|porter)\b/.test(c))                  return 'beer';
+        if (/\b(wines?|prosecco|champagne|cava)\b/.test(c))                                   return 'wine';
+        if (/\b(spirits?|whiske?y|vodka|gin|rum|brandy|tequila|liqueurs?)\b/.test(c))       return 'spirits';
+        if (/\b(foods?|snacks?|crisps?|chips|nuts?|crackers?)\b/.test(c))                    return 'food';
         return 'other';
     }
 
@@ -365,19 +470,20 @@
         document.getElementById('pc-brand').textContent = product.brand    || '';
         document.getElementById('pc-size').textContent  = product.size     || '';
         document.getElementById('pc-cat').textContent   = product.category || '';
-        document.getElementById('qty-display').textContent = '1';
+        document.getElementById('qty-display').textContent = String(currentQty);
         document.getElementById('qty-unit').textContent = product.size || '';
         const badge = document.getElementById('pc-cache-badge');
-        badge.textContent = fromCache ? '● cached' : '● fetched';
+        badge.textContent = fromCache ? '● saved' : (product.source === 'api' ? '● from Open Food Facts' : '● added by hand');
         badge.className   = 'cache-badge ' + (fromCache ? 'cache-hit' : 'cache-miss');
         document.getElementById('product-card').classList.add('visible');
         document.getElementById('manual-card').style.display = 'none';
     }
 
+    // 0 is allowed on purpose: "none left" is a real stock count
     function adjustQty(d) { currentQty = Math.max(0, currentQty+d); document.getElementById('qty-display').textContent = currentQty; }
 
     function addToCount() {
-        if (!currentProduct) return;
+        if (!currentProduct || currentProduct.barcode !== currentBarcode) return;
         const existing = currentCount.find(i => i.barcode === currentBarcode);
         if (existing) { existing.qty += currentQty; showToast('quantity updated'); }
         else {
@@ -395,14 +501,16 @@
         document.getElementById('barcode-input').focus();
     }
 
-    function cancelManual() { document.getElementById('manual-card').style.display='none'; document.getElementById('barcode-input').value=''; }
+    function cancelManual() { document.getElementById('manual-card').style.display='none'; document.getElementById('barcode-input').value=''; currentBarcode=null; }
 
     function saveManual() {
         const name = document.getElementById('m-name').value.trim();
         if (!name) { showToast('please enter a product name'); return; }
-        const product = { barcode:currentBarcode||'manual-'+Date.now(), name, brand:document.getElementById('m-brand').value.trim(), size:document.getElementById('m-size').value.trim(), category:document.getElementById('m-cat').value, source:'manual', cached:Date.now(), lastSeen:Date.now() };
+        if (!currentBarcode) currentBarcode = 'manual-'+Date.now();
+        // typed in while offline: marked so "refresh stale products" checks it with Open Food Facts later
+        const product = { barcode:currentBarcode, name, brand:document.getElementById('m-brand').value.trim(), size:document.getElementById('m-size').value.trim(), category:document.getElementById('m-cat').value,
+                          source:pendingSource, cached:pendingSource === 'offline' ? 0 : Date.now(), lastSeen:Date.now() };
         productCache[product.barcode] = product;
-        currentProduct = product;
         save();
         document.getElementById('manual-card').style.display = 'none';
         ['m-name','m-brand','m-size'].forEach(id => document.getElementById(id).value='');
@@ -416,38 +524,60 @@
 
     function renderCount() {
         renderCountStats();
-        const cats   = ['all',...new Set(currentCount.map(i=>i.category).filter(Boolean))];
-        document.getElementById('count-filter').innerHTML = cats.map(c=>`<div class="cat-pill ${c===activeFilter?'active':''}" onclick="setFilter('${c}')">${c}</div>`).join('');
+        const cats = ['all',...new Set(currentCount.map(i=>i.category).filter(Boolean))];
+        if (!cats.includes(activeFilter)) activeFilter = 'all';
+        document.getElementById('count-filter').innerHTML = cats.map(c=>`<button type="button" class="cat-pill ${c===activeFilter?'active':''}" aria-pressed="${c===activeFilter}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
         const filtered = activeFilter==='all' ? currentCount : currentCount.filter(i=>i.category===activeFilter);
         const listEl   = document.getElementById('count-list');
         if (!filtered.length) { listEl.innerHTML='<div class="empty-state"><span class="empty-icon">📦</span>nothing scanned yet<br>go to the scan tab to add items</div>'; return; }
-        listEl.innerHTML = filtered.map(item=>`
-            <div class="stock-item">
-                <div><div class="stock-item-name">${item.name}</div><div class="stock-item-meta">${[item.brand,item.size,item.category].filter(Boolean).join(' · ')}</div></div>
-                <div style="text-align:right;"><div class="stock-qty">${item.qty}</div><div class="stock-qty-unit">${item.size||'units'}</div></div>
-            </div>`).join('');
+        listEl.innerHTML = filtered.map(item=>{
+            const idx = currentCount.indexOf(item), nm = esc(item.name);
+            return `<div class="stock-item">
+                <div><div class="stock-item-name">${nm}</div><div class="stock-item-meta">${esc([item.brand,item.size,item.category].filter(Boolean).join(' · '))}</div>
+                    <div class="item-ctl">
+                        <button type="button" data-act="dec" data-i="${idx}" aria-label="one less ${nm}">−</button>
+                        <button type="button" data-act="inc" data-i="${idx}" aria-label="one more ${nm}">+</button>
+                        <button type="button" class="danger" data-act="del" data-i="${idx}" aria-label="remove ${nm} from count">remove</button>
+                    </div></div>
+                <div style="text-align:right;"><div class="stock-qty">${item.qty}</div><div class="stock-qty-unit">${esc(item.size||'units')}</div></div>
+            </div>`;
+        }).join('');
     }
 
-    function setFilter(cat) { activeFilter=cat; renderCount(); }
+    document.getElementById('count-filter').addEventListener('click', e => {
+        const b = e.target.closest('[data-cat]'); if (!b) return;
+        activeFilter = b.dataset.cat; renderCount();
+    });
+    document.getElementById('count-list').addEventListener('click', e => {
+        const b = e.target.closest('[data-act]'); if (!b) return;
+        const item = currentCount[Number(b.dataset.i)]; if (!item) return;
+        if (b.dataset.act === 'inc') item.qty++;
+        else if (b.dataset.act === 'dec') item.qty = Math.max(0, item.qty - 1);
+        else if (b.dataset.act === 'del') {
+            if (!confirm('remove ' + item.name + ' from this count?')) return;
+            currentCount.splice(currentCount.indexOf(item), 1);
+        }
+        save(); renderCount();
+    });
 
     function clearCount() {
         if (!currentCount.length) return;
         if (!confirm('clear all items from the current count?')) return;
-        currentCount=[]; save(); renderCount(); showToast('count cleared');
+        currentCount=[]; activeFilter='all'; save(); renderCount(); showToast('count cleared');
     }
 
     function saveCount() {
         if (!currentCount.length) { showToast('nothing to save'); return; }
-        const name = document.getElementById('count-name').value.trim();
+        const name = document.getElementById('count-name').value.trim().slice(0,60);
         countHistory.unshift({ name, date:new Date().toLocaleDateString('en-GB'), items:JSON.parse(JSON.stringify(currentCount)), ts:Date.now() });
-        currentCount=[];
+        currentCount=[]; activeFilter='all';
         document.getElementById('count-name').value='';
         save(); showToast('count saved'); switchTab('history');
     }
 
     function renderHistory() {
         document.getElementById('h-counts').textContent   = countHistory.length;
-        document.getElementById('h-products').textContent = Object.keys(productCache).length;
+        document.getElementById('h-products').textContent = new Set(countHistory.flatMap(c => c.items.map(it => it.barcode))).size;
         const el = document.getElementById('history-list');
         if (!countHistory.length) { el.innerHTML='<div class="empty-state"><span class="empty-icon">📋</span>no counts saved yet</div>'; return; }
         el.innerHTML = countHistory.map((c,i)=>{
@@ -455,85 +585,139 @@
             const cats = [...new Set(c.items.map(it=>it.category).filter(Boolean))];
             return `<div class="count-record">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                    <span style="font-weight:500;">${c.name||c.date}</span>
+                    <span style="font-weight:500;">${esc(c.name||c.date)}</span>
                     <span style="font-size:0.78rem;color:var(--text-muted);">${c.items.length} products</span>
                 </div>
-                ${c.name?`<div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:4px;">${c.date}</div>`:''}
-                <div style="font-size:0.78rem;color:var(--text-muted);">${totalUnits} total units &nbsp;·&nbsp; ${cats.join(', ')||'mixed'}</div>
-                <div style="margin-top:8px;"><button class="btn btn-sm" onclick="exportCountCSV(${i})">↓ CSV</button></div>
+                ${c.name?`<div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:4px;">${esc(c.date)}</div>`:''}
+                <div style="font-size:0.78rem;color:var(--text-muted);">${totalUnits} total units &nbsp;·&nbsp; ${esc(cats.join(', ')||'mixed')}</div>
+                <div style="margin-top:8px;display:flex;gap:6px;"><button type="button" class="btn btn-sm" onclick="exportCountCSV(${i})">↓ CSV</button><button type="button" class="btn btn-sm btn-danger" onclick="deleteCount(${i})">delete</button></div>
             </div>`;
         }).join('');
+    }
+
+    function deleteCount(i) {
+        const c = countHistory[i]; if (!c) return;
+        if (!confirm('delete the saved count "' + (c.name || c.date) + '"? this cannot be undone.')) return;
+        countHistory.splice(i, 1); save(); renderHistory(); showToast('count deleted');
+    }
+
+    function deleteAllData() {
+        if (!confirm('delete all stocktap data from this browser: the current count, every saved count and every saved product? other nitmoi tools are not touched. this cannot be undone.')) return;
+        productCache = {}; currentCount = []; countHistory = []; activeFilter = 'all';
+        ['st_cache','st_count','st_history','st_settings'].forEach(k => localStorage.removeItem(k));
+        settings = { lookup:true }; document.getElementById('lookup-toggle').checked = true;
+        renderHistory(); renderCountStats(); showToast('all stocktap data deleted');
     }
 
     function renderCache() {
         const products = Object.values(productCache);
         document.getElementById('cache-count').textContent  = products.length;
-        document.getElementById('cache-manual').textContent = products.filter(p=>p.source==='manual').length;
+        document.getElementById('cache-manual').textContent = products.filter(p=>p.source!=='api').length;
         const el = document.getElementById('cache-list');
-        if (!products.length) { el.innerHTML='<div class="empty-state"><span class="empty-icon">🗄️</span>no products cached yet</div>'; return; }
-        const staleMs = 30*24*60*60*1000, now = Date.now();
+        if (!products.length) { el.innerHTML='<div class="empty-state"><span class="empty-icon">🗄️</span>no products saved yet</div>'; return; }
+        const now = Date.now();
+        const label = { api:'Open Food Facts', manual:'added by hand', offline:'added offline, not checked yet' };
         el.innerHTML = products.sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0)).map(p=>{
-            const isStale = p.source!=='manual' && (now-(p.cached||0))>staleMs;
-            const lastSeen = p.lastSeen ? new Date(p.lastSeen).toLocaleDateString('en-GB') : '—';
+            const isStale = p.source!=='manual' && (now-(p.cached||0))>STALE_MS;
+            const lastSeen = p.lastSeen ? new Date(p.lastSeen).toLocaleDateString('en-GB') : '-';
             return `<div class="stock-item" style="margin-bottom:6px;">
                 <div>
-                    <div class="stock-item-name">${p.name} ${isStale?'<span style="font-size:0.7rem;color:var(--warn-tx);background:var(--warn-bg);padding:1px 6px;border-radius:999px;">stale</span>':''}</div>
-                    <div class="stock-item-meta">${[p.brand,p.size,p.category].filter(Boolean).join(' · ')} &nbsp;·&nbsp; last seen ${lastSeen}</div>
+                    <div class="stock-item-name">${esc(p.name)} ${isStale?'<span style="font-size:0.7rem;color:var(--warn-tx);background:var(--warn-bg);padding:1px 6px;border-radius:999px;">stale</span>':''}</div>
+                    <div class="stock-item-meta">${esc([p.brand,p.size,p.category].filter(Boolean).join(' · '))} &nbsp;·&nbsp; last seen ${esc(lastSeen)}</div>
                 </div>
-                <span style="font-size:0.72rem;color:var(--text-muted);">${p.source}</span>
+                <span style="font-size:0.72rem;color:var(--text-muted);">${esc(label[p.source] || p.source)}</span>
             </div>`;
         }).join('');
     }
 
     async function refreshStaleProducts() {
-        const staleMs = 30*24*60*60*1000, now = Date.now();
-        const stale = Object.values(productCache).filter(p=>p.source!=='manual'&&(now-(p.cached||0))>staleMs);
+        const now = Date.now();
+        const stale = Object.values(productCache).filter(p=>p.source!=='manual'&&(now-(p.cached||0))>STALE_MS);
         if (!stale.length) { showToast('all products are fresh'); return; }
-        document.getElementById('refresh-label').innerHTML = `<span class="spinner"></span>refreshing ${stale.length} products…`;
-        let updated=0;
+        if (!settings.lookup) { showToast('Open Food Facts lookup is turned off on the scan tab'); return; }
+        const lbl = document.getElementById('refresh-label');
+        lbl.innerHTML = '<span class="spinner"></span>';
+        lbl.appendChild(document.createTextNode(`refreshing ${stale.length} products…`));
+        let updated=0, failed=false;
         for (const p of stale) {
             try {
-                const res=await fetch(`https://world.openfoodfacts.org/api/v0/product/${p.barcode}.json`);
-                const data=await res.json();
-                if (data.status===1&&data.product) {
-                    const pd=data.product;
-                    productCache[p.barcode]={...p,name:pd.product_name||p.name,brand:pd.brands||p.brand,size:pd.quantity||p.size,cached:Date.now()};
+                const pd = await fetchOFF(p.barcode);
+                if (pd) {
+                    const name = str(pd.product_name)||p.name;
+                    productCache[p.barcode]={...p,name,brand:str(pd.brands)||p.brand,size:str(pd.quantity)||p.size,
+                        category: p.source === 'api' ? guessCategory(typeof pd.categories === 'string' ? pd.categories : '', name) : p.category,
+                        source:'api',cached:Date.now(),cv:2};
                     updated++;
+                } else if (p.source === 'offline') {
+                    productCache[p.barcode] = {...p, source:'manual', cached:Date.now()};  // checked: not in the database
                 }
-            } catch(e) { break; }
+            } catch(e) { failed=true; break; }
         }
         save();
-        document.getElementById('refresh-label').textContent='↻ refresh stale products';
-        showToast(`${updated} product${updated!==1?'s':''} refreshed`);
+        lbl.textContent='↻ refresh stale products';
+        showToast(failed && !updated ? 'could not reach Open Food Facts' : `${updated} product${updated!==1?'s':''} refreshed`);
         renderCache();
     }
 
     function clearCache() {
-        if (!confirm('clear all cached product data?')) return;
-        productCache={}; save(); renderCache(); showToast('cache cleared');
+        if (!confirm('clear all saved product data?')) return;
+        productCache={}; save(); renderCache(); showToast('saved products cleared');
     }
 
     function exportCSV() { if (!countHistory.length) { showToast('no counts to export'); return; } exportCountCSV(0); }
 
+    // every cell quoted, inner quotes doubled, and cells that a spreadsheet would run as a formula get a leading apostrophe
+    function csvCell(v) {
+        let s = String(v ?? '');
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+    }
+
     function exportCountCSV(idx) {
         const count=countHistory[idx]; if (!count) return;
         const rows=[['product','brand','size','category','quantity','barcode']];
-        count.items.forEach(i=>rows.push([`"${i.name}"`,`"${i.brand||''}"`,`"${i.size||''}"`,`"${i.category||''}"`,i.qty,i.barcode]));
-        const blob=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});
+        count.items.forEach(i=>rows.push([i.name,i.brand,i.size,i.category,i.qty,i.barcode]));
+        const blob=new Blob([rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv'});
         const url=URL.createObjectURL(blob);
         const a=document.createElement('a');
-        a.href=url; a.download=`stocktap-${(count.name||count.date).replace(/\s/g,'-')}.csv`; a.click();
-        URL.revokeObjectURL(url); showToast('CSV exported');
+        a.href=url; a.download=`stocktap-${(count.name||count.date).replace(/[^\w-]+/g,'-')}.csv`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),1000); showToast('CSV exported');
     }
 
     function exportJSON() {
         const blob=new Blob([JSON.stringify({version:1,exported:new Date().toISOString(),countHistory,productCache},null,2)],{type:'application/json'});
         const url=URL.createObjectURL(blob);
         const a=document.createElement('a');
-        a.href=url; a.download=`stocktap-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
-        URL.revokeObjectURL(url); showToast('JSON backup saved');
+        a.href=url; a.download=`stocktap-backup-${new Date().toISOString().slice(0,10)}.json`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),1000); showToast('JSON backup saved');
     }
 
+    // checks the whole file first; merges without overwriting counts or products already on this device
+    function importJSON(e) {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+            let data;
+            try { data = JSON.parse(ev.target.result); } catch (err) { showToast('could not read file, nothing was changed'); return; }
+            if (!data || !data.version || !Array.isArray(data.countHistory) || !data.productCache || typeof data.productCache !== 'object') { showToast('not a stocktap backup, nothing was changed'); return; }
+            const counts = data.countHistory.map(cleanCount);
+            const prods  = Object.values(data.productCache).map(cleanProduct);
+            if (counts.some(c => !c) || prods.some(p => !p)) { showToast('backup file is damaged, nothing was changed'); return; }
+            const have = new Set(countHistory.map(c => c.ts));
+            const newCounts = counts.filter(c => !have.has(c.ts));
+            let newProds = 0;
+            prods.forEach(p => { if (!productCache[p.barcode]) { productCache[p.barcode] = p; newProds++; } });
+            countHistory = [...countHistory, ...newCounts].sort((a,b) => b.ts - a.ts);
+            save(); renderHistory();
+            showToast(`${newCounts.length} count${newCounts.length!==1?'s':''} and ${newProds} product${newProds!==1?'s':''} loaded`);
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+    }
+
+    document.getElementById('lookup-toggle').checked = settings.lookup;
     document.getElementById('barcode-input').addEventListener('keydown', e=>{ if(e.key==='Enter') lookupBarcode(); });
     renderCountStats();
 </script>
