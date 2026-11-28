@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>delivery analyzer | nitmoi</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Crect width='52' height='52' rx='12' fill='%23185FA5'/%3E%3Crect x='24' y='8' width='4' height='14' rx='2' fill='%23E6F1FB'/%3E%3Ccircle cx='26' cy='26' r='9' stroke='%23E6F1FB' stroke-width='3' fill='none'/%3E%3Crect x='18' y='38' width='16' height='3' rx='1.5' fill='%23B5D4F4'/%3E%3Crect x='21' y='43' width='10' height='3' rx='1.5' fill='%23B5D4F4'/%3E%3C/svg%3E">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
-
         :root {
             --blue-night: #042C53;
             --blue-core:  #185FA5;
@@ -15,7 +15,7 @@
             --blue-ice:   #E6F1FB;
             --white:      #ffffff;
             --text-main:  #1e293b;
-            --text-muted: #64748b;
+            --text-muted: #475569;
             --success-bg: #e8f8f1;
             --success-tx: #0f6e56;
             --danger-bg:  #fde8e8;
@@ -25,7 +25,7 @@
             --radius:     12px;
         }
 
-        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; }
         body { background:var(--blue-ice); color:var(--text-main); min-height:100vh; }
 
         nav {
@@ -50,7 +50,7 @@
         .tab.active { background:var(--blue-core); color:var(--white); border-color:var(--blue-core); }
 
         .card { background:var(--white); border:1px solid var(--blue-sky); border-radius:var(--radius); padding:1.25rem; margin-bottom:1rem; }
-        .section-label { font-size:0.7rem; font-weight:500; text-transform:uppercase; letter-spacing:0.07em; color:var(--blue-core); margin-bottom:10px; }
+        .section-label { font-size:0.7rem; font-weight:500; letter-spacing:0.02em; color:var(--blue-core); margin-bottom:10px; }
 
         .input-row { display:flex; flex-direction:column; gap:5px; margin-bottom:10px; }
         .input-row label { font-size:0.82rem; color:var(--text-muted); }
@@ -103,6 +103,13 @@
 
         .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--blue-night); color:var(--blue-ice); padding:9px 18px; border-radius:999px; font-size:0.82rem; font-weight:500; opacity:0; transition:opacity 0.25s; pointer-events:none; z-index:999; white-space:nowrap; }
         .toast.show { opacity:1; }
+        .warn-box { background:#fef9e7; color:#854f0b; border-radius:8px; padding:8px 12px; margin-top:8px; font-size:0.82rem; line-height:1.5; display:none; }
+        .del-btn { background:none; border:1px solid var(--blue-sky); border-radius:6px; padding:3px 8px; font-size:0.72rem; color:var(--danger-tx); cursor:pointer; margin-left:8px; }
+        .del-btn:hover { background:var(--danger-bg); }
+        .data-btn-danger { color:var(--danger-tx); }
+        footer a { color:var(--blue-sky); }
+        button.tab, button.toggle-opt { font:inherit; font-size:0.8rem; font-weight:500; }
+        button.toggle-opt { font-size:0.9rem; }
 
         footer { background:var(--blue-night); color:var(--blue-sky); text-align:center; padding:1.5rem 5%; font-size:0.78rem; line-height:1.9; margin-top:2rem; }
         footer .footer-brand { font-weight:500; color:var(--blue-ice); }
@@ -111,9 +118,9 @@
 <body>
 
     <nav>
-        <a class="nav-brand" href="#">
+        <a class="nav-brand" href="../../index.html" aria-label="nitmoi home: all tools">
             <div class="nav-logo">
-                <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <rect x="24" y="8" width="4" height="14" rx="2" fill="#E6F1FB"/>
                     <circle cx="26" cy="26" r="9" stroke="#E6F1FB" stroke-width="3" fill="none"/>
                     <rect x="18" y="38" width="16" height="3" rx="1.5" fill="#B5D4F4"/>
@@ -132,40 +139,41 @@
     </nav>
 
     <div class="app-shell">
-        <div class="tab-row">
-            <div class="tab active" id="tab-log"     onclick="switchTab('log')">log</div>
-            <div class="tab"        id="tab-shift"   onclick="switchTab('shift')">shift</div>
-            <div class="tab"        id="tab-history" onclick="switchTab('history')">history</div>
-            <div class="tab"        id="tab-data"    onclick="switchTab('data')">data</div>
+        <div class="tab-row" role="tablist" aria-label="sections">
+            <button type="button" class="tab active" id="tab-log"     role="tab" aria-selected="true"  onclick="switchTab('log')">log</button>
+            <button type="button" class="tab"        id="tab-shift"   role="tab" aria-selected="false" onclick="switchTab('shift')">shift</button>
+            <button type="button" class="tab"        id="tab-history" role="tab" aria-selected="false" onclick="switchTab('history')">history</button>
+            <button type="button" class="tab"        id="tab-data"    role="tab" aria-selected="false" onclick="switchTab('data')">data</button>
         </div>
 
         <div id="view-log">
             <div class="card">
                 <div class="section-label">log delivery</div>
                 <div class="input-row">
-                    <label>order cost (charged to customer)</label>
-                    <input type="number" id="cost" placeholder="e.g. 12.50" step="0.01" min="0">
+                    <label for="cost">order cost (charged to customer, including your delivery charge)</label>
+                    <input type="number" id="cost" placeholder="e.g. 12.50" step="0.01" min="0" inputmode="decimal">
                 </div>
                 <div class="input-row">
-                    <label>payment type</label>
-                    <div class="toggle-row">
-                        <div class="toggle-opt active" id="opt-cash" onclick="setPaymentType('cash')">cash</div>
-                        <div class="toggle-opt" id="opt-card" onclick="setPaymentType('card')">card</div>
+                    <span class="input-label" id="paytype-label" style="font-size:0.82rem;color:var(--text-muted);">payment type</span>
+                    <div class="toggle-row" role="group" aria-labelledby="paytype-label">
+                        <button type="button" class="toggle-opt active" id="opt-cash" aria-pressed="true"  onclick="setPaymentType('cash')">cash</button>
+                        <button type="button" class="toggle-opt"        id="opt-card" aria-pressed="false" onclick="setPaymentType('card')">card</button>
                     </div>
                 </div>
                 <div class="input-row" id="row-cash">
-                    <label>cash received from customer</label>
-                    <input type="number" id="cash" placeholder="e.g. 15.00" step="0.01" min="0">
+                    <label for="cash">cash received from customer</label>
+                    <input type="number" id="cash" placeholder="e.g. 15.00" step="0.01" min="0" inputmode="decimal">
                 </div>
                 <div class="input-row" id="row-card-tip" style="display:none;">
-                    <label>tip received (card tip, optional)</label>
-                    <input type="number" id="card-tip" placeholder="e.g. 2.00 — leave blank if none" step="0.01" min="0">
+                    <label for="card-tip">card tip (paid on the restaurant's card machine, owed to you, optional)</label>
+                    <input type="number" id="card-tip" placeholder="e.g. 2.00, leave blank if none" step="0.01" min="0" inputmode="decimal">
                 </div>
                 <div class="input-row">
-                    <label>your delivery charge</label>
-                    <input type="number" id="charge" placeholder="e.g. 3.50" step="0.01" min="0">
+                    <label for="charge">your delivery charge</label>
+                    <input type="number" id="charge" placeholder="e.g. 3.50" step="0.01" min="0" inputmode="decimal">
                 </div>
-                <div id="result-box" class="result-box"></div>
+                <div id="result-box" class="result-box" role="status"></div>
+                <div id="warn-box" class="warn-box" role="alert"></div>
                 <div id="tip-box" class="tip-box">
                     <div style="display:flex;justify-content:space-between;align-items:center;">
                         <div>
@@ -179,7 +187,7 @@
                     </div>
                 </div>
                 <div class="divider"></div>
-                <button class="btn btn-primary btn-full" onclick="logDelivery()">+ add to shift</button>
+                <button type="button" class="btn btn-primary btn-full" onclick="logDelivery()">+ add to shift</button>
             </div>
         </div>
 
@@ -187,11 +195,11 @@
             <div class="stat-grid">
                 <div class="stat"><div class="stat-label">deliveries</div><div class="stat-value" id="s-count">0</div></div>
                 <div class="stat"><div class="stat-label">total tips</div><div class="stat-value" id="s-tips">£0.00</div></div>
-                <div class="stat"><div class="stat-label">avg tip</div><div class="stat-value" id="s-avg-tip">—</div></div>
-                <div class="stat"><div class="stat-label">avg tip rate</div><div class="stat-value" id="s-avg-pct">—</div></div>
+                <div class="stat"><div class="stat-label">avg tip (tipped jobs)</div><div class="stat-value" id="s-avg-tip">-</div></div>
+                <div class="stat"><div class="stat-label">avg tip rate (tipped jobs)</div><div class="stat-value" id="s-avg-pct">-</div></div>
             </div>
             <div class="card">
-                <div class="section-label">cash settlement</div>
+                <div class="section-label">settlement</div>
                 <div id="s-settlement" style="font-size:0.9rem;color:var(--text-muted);">no deliveries yet.</div>
             </div>
             <div class="card">
@@ -201,12 +209,12 @@
                 </div>
             </div>
             <div class="card">
-                <div class="section-label">name this shift <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted);">(optional)</span></div>
+                <label class="section-label" for="shift-name" style="display:block;">name this shift <span style="font-weight:400;letter-spacing:0;color:var(--text-muted);">(optional)</span></label>
                 <input type="text" id="shift-name" placeholder="e.g. friday night, bank holiday, saturday lunch…" maxlength="60" style="width:100%;padding:9px 12px;border:1px solid var(--blue-sky);border-radius:8px;font-size:0.95rem;background:var(--blue-ice);color:var(--text-main);outline:none;" onfocus="this.style.borderColor='var(--blue-core)';this.style.background='var(--white)'" onblur="this.style.borderColor='var(--blue-sky)';this.style.background='var(--blue-ice)'">
             </div>
             <div class="btn-row">
-                <button class="btn" onclick="switchTab('log')">+ add delivery</button>
-                <button class="btn btn-primary" onclick="endShift()">⚑ end shift</button>
+                <button type="button" class="btn" onclick="switchTab('log')">+ add delivery</button>
+                <button type="button" class="btn btn-primary" onclick="endShift()">⚑ end shift</button>
             </div>
         </div>
 
@@ -214,8 +222,8 @@
             <div class="stat-grid" id="all-time-stats" style="display:none;">
                 <div class="stat"><div class="stat-label">total shifts</div><div class="stat-value" id="ht-shifts">0</div></div>
                 <div class="stat"><div class="stat-label">all-time tips</div><div class="stat-value" id="ht-tips">£0</div></div>
-                <div class="stat"><div class="stat-label">best shift</div><div class="stat-value" id="ht-best">—</div></div>
-                <div class="stat"><div class="stat-label">avg per shift</div><div class="stat-value" id="ht-avg">—</div></div>
+                <div class="stat"><div class="stat-label">best shift</div><div class="stat-value" id="ht-best">-</div></div>
+                <div class="stat"><div class="stat-label">avg per shift</div><div class="stat-value" id="ht-avg">-</div></div>
             </div>
             <div class="card">
                 <div class="section-label">shift history</div>
@@ -228,18 +236,23 @@
         <div id="view-data" style="display:none;">
             <div class="card">
                 <div class="section-label">export</div>
-                <button class="data-btn" onclick="exportJSON()">↓ &nbsp;save backup as JSON</button>
-                <p class="data-note">downloads all your shifts and current session. use this to back up your data or transfer to a new device.</p>
+                <button type="button" class="data-btn" onclick="exportJSON()">↓ &nbsp;save backup as JSON</button>
+                <p class="data-note">downloads all your shifts and current session. use this to back up your data or move it to a new device.</p>
             </div>
             <div class="card">
                 <div class="section-label">import</div>
-                <button class="data-btn" onclick="document.getElementById('file-input').click()">↑ &nbsp;load from JSON file</button>
-                <input type="file" id="file-input" accept=".json" onchange="importJSON(event)">
-                <p class="data-note">select a previously exported JSON file. your existing data will be preserved — no duplicates.</p>
+                <button type="button" class="data-btn" onclick="document.getElementById('file-input').click()">↑ &nbsp;load from JSON file</button>
+                <input type="file" id="file-input" accept=".json,application/json" aria-label="choose a backup file" onchange="importJSON(event)">
+                <p class="data-note">select a previously exported JSON file. your existing data is kept and shifts already here are skipped. a file that is not a valid backup is rejected and nothing is changed.</p>
             </div>
             <div class="card">
                 <div class="section-label">storage info</div>
                 <div id="storage-info" style="font-size:0.82rem;color:var(--text-muted);line-height:1.9;"></div>
+            </div>
+            <div class="card">
+                <div class="section-label">delete</div>
+                <button type="button" class="data-btn data-btn-danger" onclick="deleteAllData()">🗑 &nbsp;delete all my delivery data</button>
+                <p class="data-note">removes every saved shift and the current shift from this browser. other nitmoi tools are not touched. save a backup first if you might want it later.</p>
             </div>
         </div>
     </div>
@@ -248,38 +261,91 @@
         <div class="footer-brand">nitmoi</div>
         <div>necessity is the mother of invention</div>
         <div>your data never leaves your device &nbsp;·&nbsp; no account &nbsp;·&nbsp; no tracking &nbsp;·&nbsp; no nonsense</div>
+        <div><a href="../../index.html">back to all nitmoi tools</a></div>
     </footer>
 
-    <div class="toast" id="toast"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
-        let deliveries = JSON.parse(localStorage.getItem('da_deliveries') || '[]');
-        let history    = JSON.parse(localStorage.getItem('da_history')    || '[]');
+        /* ---------- helpers ---------- */
+        const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const r2  = x => Math.round(x * 100) / 100;            // money to pence
+        const gbp = x => (x < 0 ? '-£' : '£') + Math.abs(x).toFixed(2);
+        const isNum = x => typeof x === 'number' && Number.isFinite(x);
+
+        /* ---------- storage, with checks so one bad record cannot break the page ---------- */
+        function cleanDelivery(d) {
+            if (!d || typeof d !== 'object') return null;
+            if (![d.cost, d.charge, d.tip, d.tipPct, d.settlement, d.ts].every(isNum)) return null;
+            if (typeof d.isCash !== 'boolean') return null;
+            if (d.cash !== null && d.cash !== undefined && !isNum(d.cash)) return null;
+            if (d.short !== undefined && !isNum(d.short)) return null;
+            const out = { cost:d.cost, cash:d.cash ?? null, charge:d.charge, tip:d.tip, tipPct:d.tipPct, settlement:d.settlement,
+                     isCash:d.isCash, short:d.short || 0, time:String(d.time ?? '').slice(0, 20), ts:d.ts, v:d.v };
+            if (d.v !== 2) {
+                // saved by the older version (in this browser or in an old backup): that version left card tips out of the
+                // settlement and did not record short payments, so work both out again from the stored amounts
+                out.settlement = settlementFor(out.isCash, out.cost, out.charge, out.tip);
+                out.short = out.isCash && out.cash !== null && out.cash < out.cost ? r2(out.cost - out.cash) : 0;
+                out.v = 2;
+            }
+            return out;
+        }
+        function cleanShift(s) {
+            if (!s || typeof s !== 'object') return null;
+            if (![s.ts, s.count, s.totalEarned, s.totalTips, s.settlement].every(isNum)) return null;
+            if (typeof s.date !== 'string' || s.date.length > 40) return null;
+            if (s.name !== undefined && s.name !== null && typeof s.name !== 'string') return null;
+            if (s.avgTipPct !== undefined && !isNum(s.avgTipPct)) return null;
+            return { date:s.date, name:String(s.name || '').slice(0, 60), count:s.count, totalEarned:s.totalEarned,
+                     totalTips:s.totalTips, settlement:s.settlement, avgTipPct:s.avgTipPct || 0, ts:s.ts, v:s.v };
+        }
+        function loadList(key, clean) {
+            try { const a = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(a) ? a.map(clean).filter(Boolean) : []; }
+            catch (e) { return []; }
+        }
+        let deliveries = loadList('da_deliveries', cleanDelivery);
+        let history    = loadList('da_history',    cleanShift);
 
         function save() {
             localStorage.setItem('da_deliveries', JSON.stringify(deliveries));
             localStorage.setItem('da_history',    JSON.stringify(history));
         }
 
+        let toastTimer = null;
         function showToast(msg) {
             const t = document.getElementById('toast');
             t.textContent = msg;
             t.classList.add('show');
-            setTimeout(() => t.classList.remove('show'), 2500);
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
         }
 
+        // pct is rounded to the one decimal place shown, so the label always matches the number on screen
         function tipInfo(pct) {
-            if (pct >= 15) return ['generous tip!', 'tip-generous'];
-            if (pct >= 8)  return ['solid tip',      'tip-solid'];
-            return             ['standard tip',       'tip-standard'];
+            const p = Math.round(pct * 10) / 10;
+            if (p >= 15) return ['generous tip!', 'tip-generous'];
+            if (p >= 8)  return ['solid tip',      'tip-solid'];
+            return             ['standard tip',    'tip-standard'];
+        }
+
+        /* settlement model: the order cost includes the driver's delivery charge.
+           cash job: driver collected the cash, owes the restaurant (cost - charge).
+           card job: customer paid the restaurant, including any card tip, so the restaurant owes the driver (charge + card tip).
+           positive settlement = restaurant owes driver, negative = driver owes restaurant. */
+        function settlementFor(isCash, cost, charge, tip) {
+            return isCash ? r2(-(cost - charge)) : r2(charge + tip);
         }
 
         let paymentType = 'cash';
 
         function setPaymentType(type) {
             paymentType = type;
-            document.getElementById('opt-cash').classList.toggle('active', type==='cash');
-            document.getElementById('opt-card').classList.toggle('active', type==='card');
+            ['cash','card'].forEach(t => {
+                const b = document.getElementById('opt-' + t);
+                b.classList.toggle('active', type === t);
+                b.setAttribute('aria-pressed', String(type === t));
+            });
             document.getElementById('row-cash').style.display     = type==='cash' ? 'flex' : 'none';
             document.getElementById('row-card-tip').style.display = type==='card' ? 'flex' : 'none';
             document.getElementById('cash').value     = '';
@@ -291,134 +357,160 @@
             document.getElementById(id).addEventListener('input', previewResult)
         );
 
-        function previewResult() {
-            const cost   = parseFloat(document.getElementById('cost').value);
-            const charge = parseFloat(document.getElementById('charge').value);
-            const rb = document.getElementById('result-box');
-            const tb = document.getElementById('tip-box');
-            rb.style.display = 'none';
-            tb.style.display = 'none';
-            if (!cost || !charge) return;
+        function optNum(id) {
+            const s = document.getElementById(id).value.trim();
+            if (s === '') return null;
+            const n = parseFloat(s);
+            return Number.isFinite(n) ? n : NaN;
+        }
 
-            if (paymentType === 'cash') {
-                const cashStr = document.getElementById('cash').value;
-                const cashVal = cashStr && !isNaN(parseFloat(cashStr)) ? parseFloat(cashStr) : null;
-                // What you owe the restaurant = order cost minus your delivery charge
-                const owedToRestaurant = cost - charge;
-                rb.style.display = 'block';
-                rb.className = 'result-box result-owe';
-                rb.textContent = 'you owe restaurant: £' + owedToRestaurant.toFixed(2);
-                // Tip = anything the customer paid above the order cost
-                if (cashVal !== null) {
-                    const tip = cashVal - cost;
-                    if (tip > 0.005) {
-                        const pct = tip / cost * 100;
-                        const [lbl, cls] = tipInfo(pct);
-                        tb.style.display = 'block';
-                        document.getElementById('tip-amount').textContent = '£' + tip.toFixed(2) + ' tip';
-                        document.getElementById('tip-pct').textContent    = pct.toFixed(1) + '%';
-                        const tl = document.getElementById('tip-label');
-                        tl.textContent = lbl; tl.className = cls;
-                    }
+        // reads and checks the form. returns {error} or the numbers
+        function readForm() {
+            const cost = optNum('cost'), charge = optNum('charge');
+            if (cost === null || charge === null) return { error:'enter order cost and your charge', silent:true };
+            const cash = paymentType === 'cash' ? optNum('cash') : null;
+            const cardTip = paymentType === 'card' ? optNum('card-tip') : null;
+            if ([cost, charge, cash, cardTip].some(n => Number.isNaN(n))) return { error:'amounts must be numbers' };
+            if ([cost, charge, cash, cardTip].some(n => n !== null && n < 0)) return { error:'amounts cannot be negative' };
+            if (cost === 0) return { error:'order cost must be more than £0' };
+            if (charge > cost + 0.005) return { error:'your charge cannot be more than the order cost (the order cost includes your charge)' };
+            return { cost:r2(cost), charge:r2(charge), cash:cash === null ? null : r2(cash), cardTip:cardTip === null ? 0 : r2(cardTip) };
+        }
+
+        // works out one delivery from the form values
+        function calc(f) {
+            const isCash = paymentType === 'cash';
+            let tip = 0, short = 0;
+            if (isCash) {
+                if (f.cash !== null) {
+                    const diff = r2(f.cash - f.cost);
+                    if (diff > 0) tip = diff; else if (diff < 0) short = -diff;
                 }
             } else {
-                // Card — restaurant owes you the delivery charge
-                const cardTipStr = document.getElementById('card-tip').value;
-                const cardTip    = cardTipStr && !isNaN(parseFloat(cardTipStr)) ? parseFloat(cardTipStr) : 0;
-                rb.style.display = 'block';
-                rb.className     = 'result-box result-owed';
-                rb.textContent   = 'restaurant owes you: £' + charge.toFixed(2);
-                if (cardTip > 0) {
-                    const pct = cardTip / cost * 100;
-                    const [lbl, cls] = tipInfo(pct);
-                    tb.style.display = 'block';
-                    document.getElementById('tip-amount').textContent = '£' + cardTip.toFixed(2) + ' tip';
-                    document.getElementById('tip-pct').textContent    = pct.toFixed(1) + '%';
-                    const tl = document.getElementById('tip-label');
-                    tl.textContent = lbl; tl.className = cls;
+                tip = f.cardTip;
+            }
+            const tipPct = tip > 0 ? tip / f.cost * 100 : 0;
+            return { isCash, tip, short, tipPct, settlement: settlementFor(isCash, f.cost, f.charge, tip) };
+        }
+
+        function previewResult() {
+            const rb = document.getElementById('result-box');
+            const tb = document.getElementById('tip-box');
+            const wb = document.getElementById('warn-box');
+            rb.style.display = tb.style.display = wb.style.display = 'none';
+            const f = readForm();
+            if (f.error) {
+                if (!f.silent) { wb.textContent = f.error; wb.style.display = 'block'; }
+                return;
+            }
+            const c = calc(f);
+            rb.style.display = 'block';
+            if (c.isCash) {
+                rb.className = 'result-box result-owe';
+                rb.textContent = 'you owe restaurant: £' + (f.cost - f.charge).toFixed(2);
+                if (c.short > 0) {
+                    const owe = r2(f.cost - f.charge);
+                    const outOfPocket = r2(owe - f.cash);
+                    wb.textContent = 'customer paid £' + c.short.toFixed(2) + ' less than the order cost.' +
+                        (outOfPocket > 0 ? ' you still owe the restaurant £' + owe.toFixed(2) + ', so you are £' + outOfPocket.toFixed(2) + ' out of pocket on this one.' : '');
+                    wb.style.display = 'block';
                 }
+            } else {
+                rb.className   = 'result-box result-owed';
+                rb.textContent = c.tip > 0
+                    ? 'restaurant owes you: £' + c.settlement.toFixed(2) + ' (£' + f.charge.toFixed(2) + ' charge + £' + c.tip.toFixed(2) + ' card tip)'
+                    : 'restaurant owes you: £' + c.settlement.toFixed(2);
+            }
+            if (c.tip > 0) {
+                const [lbl, cls] = tipInfo(c.tipPct);
+                tb.style.display = 'block';
+                document.getElementById('tip-amount').textContent = '£' + c.tip.toFixed(2) + ' tip';
+                document.getElementById('tip-pct').textContent    = c.tipPct.toFixed(1) + '%';
+                const tl = document.getElementById('tip-label');
+                tl.textContent = lbl; tl.className = cls;
             }
         }
 
         function logDelivery() {
-            const cost   = parseFloat(document.getElementById('cost').value);
-            const charge = parseFloat(document.getElementById('charge').value);
-            if (!cost || isNaN(cost) || !charge || isNaN(charge)) { showToast('enter order cost and your charge'); return; }
-            let tip = 0, tipPct = 0, settlement = 0, cashVal = null;
-            if (paymentType === 'cash') {
-                const cashStr = document.getElementById('cash').value;
-                cashVal    = cashStr && !isNaN(parseFloat(cashStr)) ? parseFloat(cashStr) : null;
-                tip        = cashVal !== null ? Math.max(0, cashVal - cost) : 0;
-                tipPct     = tip > 0 ? tip / cost * 100 : 0;
-                settlement = -(cost - charge); // negative = you owe restaurant (order cost minus your charge)
-            } else {
-                const cardTipStr = document.getElementById('card-tip').value;
-                tip        = cardTipStr && !isNaN(parseFloat(cardTipStr)) ? parseFloat(cardTipStr) : 0;
-                tipPct     = tip > 0 ? tip / cost * 100 : 0;
-                settlement = charge; // positive = restaurant owes you the delivery charge
-            }
-            deliveries.push({ cost, cash:cashVal, charge, tip, tipPct, settlement, isCash: paymentType==='cash',
+            const f = readForm();
+            if (f.error) { showToast(f.error); return; }
+            const c = calc(f);
+            deliveries.push({ cost:f.cost, cash:f.cash, charge:f.charge, tip:c.tip, tipPct:c.tipPct, settlement:c.settlement,
+                isCash:c.isCash, short:c.short, v:2,
                 time: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),
                 ts: Date.now() });
             save();
             ['cost','cash','card-tip','charge'].forEach(id => document.getElementById(id).value = '');
-            document.getElementById('result-box').style.display = 'none';
-            document.getElementById('tip-box').style.display    = 'none';
+            previewResult();
             showToast('delivery added');
             switchTab('shift');
         }
 
+        function removeDelivery(i) {
+            if (!deliveries[i]) return;
+            if (!confirm('remove delivery ' + (i + 1) + ' from this shift?')) return;
+            deliveries.splice(i, 1);
+            save(); renderShift(); showToast('delivery removed');
+        }
+
+        // one place that totals a list of deliveries, used by the shift screen and by end shift
+        function totals(list) {
+            const cash = list.filter(d => d.isCash), card = list.filter(d => !d.isCash);
+            const tipped = list.filter(d => d.tip > 0);
+            const totalTips = r2(list.reduce((a,d) => a + d.tip, 0));
+            return {
+                count: list.length, totalTips,
+                totalEarned: r2(list.reduce((a,d) => a + d.charge, 0)),
+                avgTip:    tipped.length ? totalTips / tipped.length : 0,
+                avgTipPct: tipped.length ? tipped.reduce((a,d) => a + d.tipPct, 0) / tipped.length : 0,
+                cashCount: cash.length, cardCount: card.length,
+                cashOwed:  r2(cash.reduce((a,d) => a + (d.cost - d.charge), 0)),
+                cardCharges: r2(card.reduce((a,d) => a + d.charge, 0)),
+                cardTips:  r2(card.reduce((a,d) => a + d.tip, 0)),
+                cardOwed:  r2(card.reduce((a,d) => a + d.settlement, 0)),
+                shortTotal: r2(list.reduce((a,d) => a + (d.short || 0), 0)),
+                net:       r2(list.reduce((a,d) => a + d.settlement, 0))
+            };
+        }
+
         function renderShift() {
-            const count = deliveries.length;
-            document.getElementById('s-count').textContent = count;
             const list = document.getElementById('delivery-list');
-            if (count === 0) {
+            const t = totals(deliveries);
+            document.getElementById('s-count').textContent = t.count;
+            if (t.count === 0) {
                 document.getElementById('s-tips').textContent    = '£0.00';
-                document.getElementById('s-avg-tip').textContent = '—';
-                document.getElementById('s-avg-pct').textContent = '—';
+                document.getElementById('s-avg-tip').textContent = '-';
+                document.getElementById('s-avg-pct').textContent = '-';
                 document.getElementById('s-settlement').textContent = 'no deliveries yet.';
                 list.innerHTML = '<div class="empty-state"><span class="empty-icon">🛵</span>nothing logged yet</div>';
                 return;
             }
-            const totalTips = deliveries.reduce((a,d) => a+d.tip, 0);
-            const tipped    = deliveries.filter(d => d.tip > 0);
-            const avgTip    = tipped.length ? totalTips / tipped.length : 0;
-            const avgPct    = tipped.length ? tipped.reduce((a,d) => a+d.tipPct,0) / tipped.length : 0;
-            const totalSett = deliveries.filter(d => d.isCash).reduce((a,d) => a+d.settlement, 0);
-            document.getElementById('s-tips').textContent    = '£'+totalTips.toFixed(2);
-            document.getElementById('s-avg-tip').textContent = avgTip > 0 ? '£'+avgTip.toFixed(2) : '—';
-            document.getElementById('s-avg-pct').textContent = avgPct > 0 ? avgPct.toFixed(1)+'%' : '—';
-            const sEl = document.getElementById('s-settlement');
-            const cashOwed  = deliveries.filter(d => d.isCash).reduce((a,d) => a + (d.cost - d.charge), 0);
-            const cardOwed  = deliveries.filter(d => !d.isCash).reduce((a,d) => a + d.charge, 0);
-            const cashCount = deliveries.filter(d => d.isCash).length;
-            const cardCount = deliveries.filter(d => !d.isCash).length;
-            const net       = cardOwed - cashOwed;
-            let settlementHTML = '<div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;line-height:1.8;">';
-            if (cashCount > 0) settlementHTML += `cash deliveries: you hold <strong>£${cashOwed.toFixed(2)}</strong> to hand back (${cashCount} ${cashCount===1?'delivery':'deliveries'})<br>`;
-            if (cardCount > 0) settlementHTML += `card deliveries: restaurant owes you <strong>£${cardOwed.toFixed(2)}</strong> in charges (${cardCount} ${cardCount===1?'delivery':'deliveries'})<br>`;
-            settlementHTML += '</div>';
-            if (cashCount === 0 && cardCount === 0) {
-                settlementHTML = '<span style="color:var(--text-muted)">no deliveries yet.</span>';
-            } else if (Math.abs(net) < 0.005) {
-                settlementHTML += `<div style="font-weight:500;color:var(--success-tx);">all square — nothing owed either way</div>`;
-            } else if (net > 0) {
-                settlementHTML += `<div style="font-weight:500;color:var(--success-tx);">net: restaurant owes you <strong>£${net.toFixed(2)}</strong></div>`;
-            } else {
-                settlementHTML += `<div style="font-weight:500;color:var(--danger-tx);">net: you owe restaurant <strong>£${Math.abs(net).toFixed(2)}</strong></div>`;
-            }
-            sEl.innerHTML = settlementHTML;
+            document.getElementById('s-tips').textContent    = '£' + t.totalTips.toFixed(2);
+            document.getElementById('s-avg-tip').textContent = t.avgTip > 0 ? '£' + t.avgTip.toFixed(2) : '-';
+            document.getElementById('s-avg-pct').textContent = t.avgTipPct > 0 ? t.avgTipPct.toFixed(1) + '%' : '-';
+            let h = '<div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;line-height:1.8;">';
+            if (t.cashCount > 0) h += `cash deliveries: you hold <strong>£${t.cashOwed.toFixed(2)}</strong> to hand back (${t.cashCount} ${t.cashCount===1?'delivery':'deliveries'})<br>`;
+            if (t.cardCount > 0) h += `card deliveries: restaurant owes you <strong>£${t.cardOwed.toFixed(2)}</strong>` +
+                (t.cardTips > 0 ? ` (£${t.cardCharges.toFixed(2)} charges + £${t.cardTips.toFixed(2)} card tips)` : ' in charges') +
+                ` (${t.cardCount} ${t.cardCount===1?'delivery':'deliveries'})<br>`;
+            if (t.shortTotal > 0) h += `<span style="color:#854f0b;">customers paid £${t.shortTotal.toFixed(2)} short on cash jobs</span><br>`;
+            h += '</div>';
+            if (Math.abs(t.net) < 0.005)  h += `<div style="font-weight:500;color:var(--success-tx);">all square, nothing owed either way</div>`;
+            else if (t.net > 0)           h += `<div style="font-weight:500;color:var(--success-tx);">net: restaurant owes you <strong>£${t.net.toFixed(2)}</strong></div>`;
+            else                          h += `<div style="font-weight:500;color:var(--danger-tx);">net: you owe restaurant <strong>£${Math.abs(t.net).toFixed(2)}</strong></div>`;
+            document.getElementById('s-settlement').innerHTML = h;
             list.innerHTML = deliveries.map((d,i) => {
                 const [lbl,cls] = d.tip > 0 ? tipInfo(d.tipPct) : ['no tip','tip-standard'];
                 return `<div class="delivery-item">
                     <div>
-                        <div style="font-weight:500;">delivery ${i+1} <span style="font-size:0.75rem;color:var(--text-muted);">· ${d.time}</span></div>
-                        <div style="font-size:0.75rem;color:var(--text-muted);">${d.isCash?'cash':'card'} · £${d.cost.toFixed(2)} order · £${d.charge.toFixed(2)} charge</div>
+                        <div style="font-weight:500;">delivery ${i+1} <span style="font-size:0.75rem;color:var(--text-muted);">· ${esc(d.time)}</span></div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);">${d.isCash?'cash':'card'} · £${d.cost.toFixed(2)} order · £${d.charge.toFixed(2)} charge${d.short > 0 ? ` · <span style="color:#854f0b;">£${d.short.toFixed(2)} short</span>` : ''}</div>
                     </div>
-                    <div style="text-align:right;">
-                        ${d.tip > 0
+                    <div style="text-align:right;display:flex;align-items:center;">
+                        <div>${d.tip > 0
                             ? `<div style="font-weight:500;" class="${cls}">+£${d.tip.toFixed(2)}</div><div style="font-size:0.72rem;color:var(--text-muted);">${d.tipPct.toFixed(1)}% · ${lbl}</div>`
-                            : `<div style="font-size:0.78rem;color:var(--text-muted);">no tip</div>`}
+                            : `<div style="font-size:0.78rem;color:var(--text-muted);">no tip</div>`}</div>
+                        <button type="button" class="del-btn" aria-label="remove delivery ${i+1}" onclick="removeDelivery(${i})">remove</button>
                     </div>
                 </div>`;
             }).join('');
@@ -426,20 +518,32 @@
 
         function endShift() {
             if (deliveries.length === 0) { showToast('no deliveries to save'); return; }
-            const totalTips   = deliveries.reduce((a,d) => a+d.tip, 0);
-            const totalEarned = deliveries.reduce((a,d) => a+d.charge, 0);
-            const settlement  = deliveries.filter(d => d.isCash).reduce((a,d) => a+d.settlement, 0);
-            const tipped      = deliveries.filter(d => d.tip > 0);
-            const avgTipPct   = tipped.length ? tipped.reduce((a,d) => a+d.tipPct,0)/tipped.length : 0;
-            const nameInput   = document.getElementById('shift-name');
-            const shiftName   = nameInput.value.trim();
-            history.unshift({ date:new Date().toLocaleDateString('en-GB'), name:shiftName, count:deliveries.length,
-                totalEarned, totalTips, settlement, avgTipPct, ts:Date.now() });
+            if (!confirm('end this shift and save it to history?')) return;
+            const t = totals(deliveries);
+            const nameInput = document.getElementById('shift-name');
+            // settlement saved = the same net figure shown on the shift screen (cash and card jobs)
+            history.unshift({ date:new Date().toLocaleDateString('en-GB'), name:nameInput.value.trim().slice(0,60), count:t.count,
+                totalEarned:t.totalEarned, totalTips:t.totalTips, settlement:t.net, avgTipPct:t.avgTipPct, ts:Date.now(), v:2 });
             deliveries = [];
             nameInput.value = '';
             save();
             showToast('shift saved');
             switchTab('history');
+        }
+
+        function deleteShift(ts) {
+            const i = history.findIndex(s => s.ts === ts);
+            if (i < 0) return;
+            if (!confirm('delete the shift "' + (history[i].name || history[i].date) + '" from history? this cannot be undone.')) return;
+            history.splice(i, 1);
+            save(); renderHistory(); showToast('shift deleted');
+        }
+
+        function settlementBadge(s) {
+            if (Math.abs(s.settlement) <= 0.005) return '';
+            const txt = s.settlement > 0 ? 'restaurant owes you ' + gbp(s.settlement) : 'you owe restaurant ' + gbp(-s.settlement);
+            const old = s.v === 2 ? '' : ' <span style="font-size:0.72rem;color:var(--text-muted);">(saved by an older version: card jobs not included)</span>';
+            return `<span class="badge ${s.settlement>0?'badge-success':'badge-danger'}">${txt}</span>${old}`;
         }
 
         function renderHistory() {
@@ -462,10 +566,10 @@
                 const gross = s.totalEarned + s.totalTips;
                 return `<div class="history-shift">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:${s.name?'2px':'6px'};">
-                        <span style="font-weight:500;">${s.name || s.date}</span>
-                        <span style="font-size:0.78rem;color:var(--text-muted);">${s.count} ${s.count===1?'delivery':'deliveries'}</span>
+                        <span style="font-weight:500;">${esc(s.name || s.date)}</span>
+                        <span style="font-size:0.78rem;color:var(--text-muted);">${s.count} ${s.count===1?'delivery':'deliveries'}<button type="button" class="del-btn" aria-label="delete shift ${esc(s.name || s.date)}" onclick="deleteShift(${s.ts})">delete</button></span>
                     </div>
-                    ${s.name ? `<div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:6px;">${s.date}</div>` : ''}
+                    ${s.name ? `<div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:6px;">${esc(s.date)}</div>` : ''}
                     <div class="stat-grid" style="gap:6px;">
                         <div class="stat"><div class="stat-label">earnings</div><div class="stat-value" style="font-size:1rem;">£${s.totalEarned.toFixed(2)}</div></div>
                         <div class="stat"><div class="stat-label">tips</div><div class="stat-value" style="font-size:1rem;">£${s.totalTips.toFixed(2)}</div></div>
@@ -473,7 +577,7 @@
                     <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap;">
                         <span style="font-size:0.78rem;color:var(--text-muted);">gross: £${gross.toFixed(2)}</span>
                         ${s.avgTipPct > 0 ? `<span style="font-size:0.78rem;color:var(--text-muted);">· avg tip ${s.avgTipPct.toFixed(1)}%</span>` : ''}
-                        ${Math.abs(s.settlement) > 0.005 ? `<span class="badge ${s.settlement>0?'badge-success':'badge-danger'}">${s.settlement>0?'+':''}£${s.settlement.toFixed(2)}</span>` : ''}
+                        ${settlementBadge(s)}
                     </div>
                 </div>`;
             }).join('');
@@ -486,8 +590,16 @@
             document.getElementById('storage-info').innerHTML =
                 `shifts saved: <strong>${shiftCount}</strong><br>
                  total deliveries tracked: <strong>${deliveryCount}</strong><br>
-                 data from: <strong>${oldest}</strong><br>
-                 storage: <strong>local only — never uploaded</strong>`;
+                 data from: <strong>${esc(oldest)}</strong><br>
+                 storage: <strong>kept in this browser only, never uploaded.</strong> clearing your browser data deletes it.`;
+        }
+
+        function deleteAllData() {
+            if (!history.length && !deliveries.length) { showToast('nothing to delete'); return; }
+            if (!confirm('delete every saved shift and the current shift from this browser? this cannot be undone.')) return;
+            history = []; deliveries = [];
+            localStorage.removeItem('da_history'); localStorage.removeItem('da_deliveries');
+            renderDataTab(); showToast('all delivery data deleted');
         }
 
         function exportJSON() {
@@ -497,8 +609,8 @@
             const a    = document.createElement('a');
             a.href = url;
             a.download = 'delivery-analyzer-'+new Date().toISOString().slice(0,10)+'.json';
-            a.click();
-            URL.revokeObjectURL(url);
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
             showToast('backup saved');
         }
 
@@ -507,18 +619,21 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(ev) {
-                try {
-                    const data = JSON.parse(ev.target.result);
-                    if (!data.version || !Array.isArray(data.history)) { showToast('invalid backup file'); return; }
-                    const existingTs = new Set(history.map(s=>s.ts));
-                    const newShifts  = data.history.filter(s=>!existingTs.has(s.ts));
-                    history = [...history, ...newShifts].sort((a,b)=>b.ts-a.ts);
-                    if (data.currentShift?.length && deliveries.length===0) deliveries = data.currentShift;
-                    save();
-                    showToast(newShifts.length+' shift(s) imported');
-                    renderHistory();
-                    renderDataTab();
-                } catch(err) { showToast('could not read file'); }
+                let data;
+                try { data = JSON.parse(ev.target.result); } catch (err) { showToast('could not read file, nothing was changed'); return; }
+                // check everything before saving anything
+                if (!data || !data.version || !Array.isArray(data.history)) { showToast('not a delivery analyzer backup, nothing was changed'); return; }
+                const shifts = data.history.map(cleanShift);
+                const current = Array.isArray(data.currentShift) ? data.currentShift.map(cleanDelivery) : [];
+                if (shifts.some(s => !s) || current.some(d => !d)) { showToast('backup file is damaged, nothing was changed'); return; }
+                const existingTs = new Set(history.map(s=>s.ts));
+                const newShifts  = shifts.filter(s=>!existingTs.has(s.ts));
+                history = [...history, ...newShifts].sort((a,b)=>b.ts-a.ts);
+                if (current.length && deliveries.length===0) deliveries = current;
+                save();
+                showToast(newShifts.length+' shift(s) imported');
+                renderHistory();
+                renderDataTab();
             };
             reader.readAsText(file);
             e.target.value = '';
@@ -527,7 +642,9 @@
         function switchTab(t) {
             ['log','shift','history','data'].forEach(n => {
                 document.getElementById('view-'+n).style.display = n===t ? 'block' : 'none';
-                document.getElementById('tab-'+n).classList.toggle('active', n===t);
+                const tab = document.getElementById('tab-'+n);
+                tab.classList.toggle('active', n===t);
+                tab.setAttribute('aria-selected', String(n===t));
             });
             if (t==='shift')   renderShift();
             if (t==='history') renderHistory();
